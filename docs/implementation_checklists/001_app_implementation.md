@@ -1,0 +1,62 @@
+# App Implementation Checklist
+
+Based on `docs/002_product_requirements.md`.
+
+## Phase 0: Project Setup & Architecture
+- [ ] **Initialize Project**
+    - [ ] Setup Next.js 14+ (App Router) with TypeScript.
+    - [ ] Configure Tailwind CSS.
+    - [ ] Setup Zustand for state management.
+    - [ ] Setup Supabase (Auth, Database).
+- [ ] **Architecture Setup (FSD)**
+    - [ ] Create directory structure: `app`, `pages`, `widgets`, `features`, `entities`, `shared`.
+    - [ ] Configure strict import rules (eslint-plugin-boundaries or similar if needed).
+- [ ] **CI/CD & Code Quality**
+    - [ ] Setup Linting (ESLint, Prettier).
+    - [ ] Configure Husky/Commitlint (Optional).
+
+## Phase 1: Core Loop (Foundation)
+### Authentication & User (FR-001, FR-002, FR-003)
+- [ ] Implement Supabase Auth (Google Login).
+- [ ] Create User Profile Schema & Supabase Table.
+- [ ] Implement Profile Settings Page (Nickname, Avatar).
+- [ ] Implement Onboarding Guard (Redirect if profile/persona incomplete).
+
+### Onboarding: Persona Analysis (FR-004, FR-005, FR-006)
+- [ ] Design Data Model for UserPersona.
+- [ ] Implement Psychological Test UI (Objective questions).
+- [ ] Implement Basic Chat UI for Interview (Mock or minimal logic initially).
+- [ ] Implement Onboarding Result Page (Persona Card display).
+
+### Goal Management (FR-007, FR-008, FR-010)
+- [ ] Design Data Model for Goals and Tasks.
+- [ ] Implement Goal Creation Wizard UI.
+- [ ] Implement Coach Selection UI.
+- [ ] Implement Roadmap View (Manual creation/editing initially).
+
+### Execution Loop (FR-011, FR-012, FR-013)
+- [ ] Implement Dashboard (Today's Tasks).
+- [ ] Implement Task Completion Logic (Checkbox).
+- [ ] Implement Activity Log (Simple record).
+
+## Phase 2: AI Brain (Intelligence)
+### AI Integration
+- [ ] Setup AI Service Layer (OpenAI API or similar).
+- [ ] Implement Prompt Management System (Config/DB).
+
+### Intelligent Features (FR-005, FR-009, FR-014)
+- [ ] **AI Interview**: Connect Chat UI to LLM with streaming response.
+- [ ] **Deep Search (Roadmap Gen)**: Implement Agent to generate Milestone/Routine from Goal.
+- [ ] **Daily Coach Feedback**: Implement daily summary generation based on activity logs.
+
+## Phase 3: Polish & Expansion (Social/Gamification)
+### Visualization & UX (FR-014, NFR-5.4)
+- [ ] Implement Goal Progress Visualization (Map View/Flag).
+- [ ] Implement Routine Streak/Heatmap.
+- [ ] Apply Skeleton UI for loading states.
+- [ ] Optimize transitions and interactions (Framer Motion etc.).
+
+### Social & Notifications (FR-015 + Phase 3)
+- [ ] Implement basic Level/Badge system.
+- [ ] Implement Push Notifications/In-app Alerts for encouragement/reminders.
+- [ ] (Optional) Feed/Explore capability.
