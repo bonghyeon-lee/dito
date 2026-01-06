@@ -4,34 +4,34 @@ Based on `docs/002_product_requirements.md`.
 
 ## Phase 0: Project Setup & Architecture
 - [ ] **Initialize Project**
-    - [ ] Setup Next.js 14+ (App Router) with TypeScript.
-    - [ ] Configure Tailwind CSS.
-    - [ ] Setup Zustand for state management.
-    - [ ] Setup Docker & PostgreSQL.
-    - [ ] Configure Drizzle ORM (Schema, Migration).
-    - [ ] Setup Better-Auth (Client/Server).
+    - [x] Setup Next.js 14+ (App Router) with TypeScript.
+    - [x] Configure Tailwind CSS.
+    - [x] Setup Zustand for state management.
+    - [x] Setup Docker & PostgreSQL.
+    - [x] Configure Drizzle ORM (Schema, Migration).
+    - [x] Setup Better-Auth (Client/Server).
 - [ ] **Architecture Setup (FSD)**
-    - [ ] Create directory structure: `app`, `pages`, `widgets`, `features`, `entities`, `shared`.
-    - [ ] Configure strict import rules (eslint-plugin-boundaries or similar if needed).
+    - [x] Create directory structure: `app`, `pages`, `widgets`, `features`, `entities`, `shared`.
+    - [x] Configure strict import rules (eslint-plugin-boundaries or similar if needed).
 - [ ] **CI/CD & Code Quality**
-    - [ ] Setup Linting (ESLint, Prettier).
-    - [ ] Configure Husky/Commitlint (Optional).
+    - [x] Setup Linting (ESLint, Prettier).
+    - [x] Configure Husky/Commitlint (Optional).
 
 ## Phase 1: Core Loop (Foundation)
 ### Authentication & User (FR-001, FR-002, FR-003)
 - [ ] Implement Better-Auth (Google Login).
-- [ ] Create Database Schema (Users, Sessions, etc.) via Drizzle ORM.
+- [x] Create Database Schema (Users, Sessions, etc.) via Drizzle ORM.
 - [ ] Implement Profile Settings Page (Nickname, Avatar).
 - [ ] Implement Onboarding Guard (Redirect if profile/persona incomplete).
 
 ### Onboarding: Persona Analysis (FR-004, FR-005, FR-006)
-- [ ] Design Data Model for UserPersona.
+- [x] Design Data Model for UserPersona.
 - [ ] Implement Psychological Test UI (Objective questions).
 - [ ] Implement Basic Chat UI for Interview (Mock or minimal logic initially).
 - [ ] Implement Onboarding Result Page (Persona Card display).
 
 ### Goal Management (FR-007, FR-008, FR-010)
-- [ ] Design Data Model for Goals and Tasks.
+- [x] Design Data Model for Goals and Tasks.
 - [ ] Implement Goal Creation Wizard UI.
 - [ ] Implement Coach Selection UI.
 - [ ] Implement Roadmap View (Manual creation/editing initially).
