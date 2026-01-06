@@ -21,9 +21,9 @@ export function EditProfileForm() {
 
         if (result.success) {
             setUser({ nickname: newNickname });
-            setMessage({ type: "success", text: "Profile updated successfully!" });
+            setMessage({ type: "success", text: "프로필이 업데이트되었습니다!" });
         } else {
-            setMessage({ type: "error", text: result.error || "Failed to update profile." });
+            setMessage({ type: "error", text: result.error || "프로필 업데이트에 실패했습니다." });
         }
         setIsPending(false);
     };
@@ -44,14 +44,14 @@ export function EditProfileForm() {
                 <div className="space-y-4">
                     <div className="space-y-2">
                         <label htmlFor="nickname" className="text-sm font-medium text-zinc-300 flex items-center gap-2">
-                            <UserCircle className="h-4 w-4" /> Nickname
+                            <UserCircle className="h-4 w-4" /> 닉네임
                         </label>
                         <input
                             id="nickname"
                             type="text"
                             value={newNickname}
                             onChange={(e) => setNewNickname(e.target.value)}
-                            placeholder="How should your coaches call you?"
+                            placeholder="코치님이 어떻게 부르면 될까요?"
                             className="w-full bg-zinc-800/50 border border-white/5 rounded-xl px-4 py-3 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
                         />
                     </div>
@@ -69,7 +69,7 @@ export function EditProfileForm() {
                 )}
 
                 <Button type="submit" className="w-full" disabled={isPending}>
-                    {isPending ? "Saving..." : "Save Changes"}
+                    {isPending ? "저장 중..." : "변경사항 저장"}
                 </Button>
             </form>
         </Card>

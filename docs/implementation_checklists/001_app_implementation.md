@@ -21,19 +21,20 @@ Based on `docs/002_product_requirements.md`.
 ### Authentication & User (FR-001, FR-002, FR-003)
 - [x] Implement Better-Auth (Google Login).
 - [x] Create Database Schema (Users, Sessions, etc.) via Drizzle ORM.
-- [ ] Implement Profile Settings Page (Nickname, Avatar).
-- [ ] Implement Onboarding Guard (Redirect if profile/persona incomplete).
+- [x] Implement Profile Settings Page (Nickname base).
+- [ ] Implement Avatar Upload functionality.
+- [x] Implement Onboarding Guard (Redirect if profile/persona incomplete).
 
 ### Onboarding: Persona Analysis (FR-004, FR-005, FR-006)
 - [x] Design Data Model for UserPersona.
-- [ ] Implement Psychological Test UI (Objective questions).
-- [ ] Implement Basic Chat UI for Interview (Mock or minimal logic initially).
-- [ ] Implement Onboarding Result Page (Persona Card display).
+- [x] Implement Psychological Test UI (Objective questions).
+- [x] Implement Chat UI for Interview (Shared component in `widgets`).
+- [x] Implement Onboarding Result Page (Persona Card display).
 
 ### Goal Management (FR-007, FR-008, FR-010)
 - [x] Design Data Model for Goals and Tasks.
-- [ ] Implement Goal Creation Wizard UI.
-- [ ] Implement Coach Selection UI.
+- [x] Implement Goal Creation Wizard UI.
+- [x] Implement Coach Selection UI.
 - [ ] Implement Roadmap View (Manual creation/editing initially).
 
 ### Execution Loop (FR-011, FR-012, FR-013)
