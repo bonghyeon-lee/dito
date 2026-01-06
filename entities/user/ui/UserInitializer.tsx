@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { authClient } from "@/shared/lib/auth-client";
 import { useUserStore } from "../model/userStore";
 
-export function UserInitializer({ children }: { children: React.ReactNode }) {
+export function UserInitializer() {
     const { setUser, clearUser } = useUserStore();
     const { data: session, isPending } = authClient.useSession();
 
@@ -27,5 +27,5 @@ export function UserInitializer({ children }: { children: React.ReactNode }) {
         }
     }, [session, isPending, setUser, clearUser]);
 
-    return <>{children}</>;
+    return null;
 }

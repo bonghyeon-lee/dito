@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useUserStore } from "@/entities/user";
 
-export function OnboardingGuard({ children }: { children: React.ReactNode }) {
+export function OnboardingGuard() {
     const router = useRouter();
     const pathname = usePathname();
     const { isAuthenticated, lastOnboardedAt } = useUserStore();
@@ -16,5 +16,5 @@ export function OnboardingGuard({ children }: { children: React.ReactNode }) {
         }
     }, [isAuthenticated, lastOnboardedAt, pathname, router]);
 
-    return <>{children}</>;
+    return null;
 }

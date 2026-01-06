@@ -22,7 +22,9 @@ export default function OnboardingResultPage() {
         if (result.success) {
             const now = new Date();
             setUser({ lastOnboardedAt: now });
-            router.push("/");
+            // Force a hard reload to ensure the session is re-fetched from the server
+            // and the UserInitializer doesn't overwrite with stale data
+            window.location.href = "/";
         } else {
             alert("Something went wrong. Please try again.");
             setIsSubmitting(false);

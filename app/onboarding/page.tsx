@@ -1,4 +1,20 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
 export default function OnboardingPage() {
+    const router = useRouter();
+
+    useEffect(() => {
+        // Redirect to the first step of onboarding
+        const timer = setTimeout(() => {
+            router.push("/onboarding/test");
+        }, 2000);
+
+        return () => clearTimeout(timer);
+    }, [router]);
+
     return (
         <main className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6">
             <div className="text-center space-y-4">
