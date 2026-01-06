@@ -1,0 +1,125 @@
+import { pgTable, text, timestamp, boolean, uuid, jsonb, bigint, integer, date } from "drizzle-orm/pg-core";
+
+// --- Better-Auth Tables ---
+
+export const user = pgTable("user", {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("emailVerified").notNull(),
+    image: text("image"),
+    createdAt: timestamp("createdAt").notNull(),
+    updatedAt: timestamp("updatedAt").notNull(),
+    // Custom profile fields from requirements
+    nickname: text("nickname"),
+    avatarUrl: text("avatar_url"),
+    lastOnboardedAt: timestamp("last_onboarded_at"),
+});
+
+export const session = pgTable("session", {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("createdAt").notNull(),
+    updatedAt: timestamp("updatedAt").notNull(),
+    ipAddress: text("ipAddress"),
+    userAgent: text("userAgent"),
+    userId: text("userId").notNull().references(() => user.id)
+});
+
+export const account = pgTable("account", {
+    id: text("id").primaryKey(),
+    accountId: text("accountId").notNull(),
+    providerId: text("providerId").notNull(),
+    userId: text("userId").notNull().references(() => user.id),
+    accessToken: text("accessToken"),
+    refreshToken: text("refreshToken"),
+    idToken: text("idToken"),
+    accessTokenExpiresAt: timestamp("accessTokenExpiresAt"),
+    refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("createdAt").notNull(),
+    updatedAt: timestamp("updatedAt").notNull()
+});
+
+export const verification = pgTable("verification", {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    createdAt: timestamp("createdAt"),
+    updatedAt: timestamp("updatedAt")
+});
+
+// --- Dito Application Tables ---
+
+export const userPersonas = pgTable("user_personas", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull().references(() => user.id),
+    traits: jsonb("traits").notNull().default({}),
+    summary: text("summary"),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const coachPresets = pgTable("coach_presets", {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description"),
+    tonePrompt: text("tone_prompt").notNull(),
+    avatarImageUrl: text("avatar_image_url"),
+});
+
+export const goals = pgTable("goals", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull().references(() => user.id),
+    userPersonaId: bigint("user_persona_id", { mode: "number" }).notNull().references(() => userPersonas.id),
+    coachPresetId: text("coach_preset_id").notNull().references(() => coachPresets.id),
+    title: text("title").notNull(),
+    description: text("description"),
+    status: text("status").notNull().default("ACTIVE"), // ACTIVE, COMPLETED, ARCHIVED
+    startDate: date("start_date").notNull().defaultNow(),
+    endDate: date("end_date"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const tasks = pgTable("tasks", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    goalId: bigint("goal_id", { mode: "number" }).notNull().references(() => goals.id),
+    title: text("title").notNull(),
+    type: text("type").notNull().default("MILESTONE"), // MILESTONE, ROUTINE
+    dueDate: date("due_date"),
+    frequency: jsonb("frequency"),
+    orderIndex: integer("order_index").notNull().default(0),
+});
+
+export const taskHistory = pgTable("task_history", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    taskId: bigint("task_id", { mode: "number" }).notNull().references(() => tasks.id),
+    userId: text("user_id").notNull().references(() => user.id),
+    completionDate: date("completion_date").notNull().defaultNow(),
+    isCompleted: boolean("is_completed").notNull().default(true),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const activityLogs = pgTable("activity_logs", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull().references(() => user.id),
+    goalId: bigint("goal_id", { mode: "number" }).notNull().references(() => goals.id),
+    taskId: bigint("task_id", { mode: "number" }).references(() => tasks.id),
+    content: text("content"),
+    imageUrl: text("image_url"),
+    sentiment: text("sentiment"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const chatSessions = pgTable("chat_sessions", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull().references(() => user.id),
+    goalId: bigint("goal_id", { mode: "number" }).references(() => goals.id),
+    type: text("type").notNull().default("COACHING"), // ONBOARDING, COACHING
+    messages: jsonb("messages").notNull().default([]),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

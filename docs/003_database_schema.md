@@ -1,7 +1,7 @@
 # Database Schema Design
 
 **Project**: Dito
-**Target DB**: PostgreSQL (Supabase)
+**Target DB**: PostgreSQL (Docker Compose)
 **Version**: 0.1
 
 ---

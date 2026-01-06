@@ -7,7 +7,9 @@ Based on `docs/002_product_requirements.md`.
     - [ ] Setup Next.js 14+ (App Router) with TypeScript.
     - [ ] Configure Tailwind CSS.
     - [ ] Setup Zustand for state management.
-    - [ ] Setup Supabase (Auth, Database).
+    - [ ] Setup Docker & PostgreSQL.
+    - [ ] Configure Drizzle ORM (Schema, Migration).
+    - [ ] Setup Better-Auth (Client/Server).
 - [ ] **Architecture Setup (FSD)**
     - [ ] Create directory structure: `app`, `pages`, `widgets`, `features`, `entities`, `shared`.
     - [ ] Configure strict import rules (eslint-plugin-boundaries or similar if needed).
@@ -17,8 +19,8 @@ Based on `docs/002_product_requirements.md`.
 
 ## Phase 1: Core Loop (Foundation)
 ### Authentication & User (FR-001, FR-002, FR-003)
-- [ ] Implement Supabase Auth (Google Login).
-- [ ] Create User Profile Schema & Supabase Table.
+- [ ] Implement Better-Auth (Google Login).
+- [ ] Create Database Schema (Users, Sessions, etc.) via Drizzle ORM.
 - [ ] Implement Profile Settings Page (Nickname, Avatar).
 - [ ] Implement Onboarding Guard (Redirect if profile/persona incomplete).
 

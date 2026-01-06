@@ -90,7 +90,7 @@
 ## 5. 비기능 요구사항 (Non-Functional Requirements)
 
 ### 5.1 Technology & Architecture
-1.  **Tech Stack**: Next.js 14+ (App Router), TypeScript, Tailwind CSS, Zustand, Supabase (Auth/DB).
+1.  **Tech Stack**: Next.js 14+ (App Router), TypeScript, Tailwind CSS, Zustand, Docker (PostgreSQL), Better-Auth, Drizzle ORM.
 2.  **Architecture**: **FSD (Feature-Sliced Design)** 원칙 준수. (`app`, `pages`, `widgets`, `features`, `entities`, `shared` 계층 구조 엄수)
 
 ### 5.2 AI Reliability & UX (중요)
