@@ -1,36 +1,53 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+## Prerequisites
 
-First, run the development server:
+- [Docker](https://www.docker.com/products/docker-desktop/) (for PostgreSQL)
+- Node.js 18+
 
+## Setup Instructions
+
+### 1. Environment Variables
+Copy `.env.local.example` to `.env.local` and fill in the required values:
+```bash
+cp .env.local.example .env.local
+```
+
+### 2. Database Setup (Docker)
+Start the PostgreSQL container using Docker Compose:
+```bash
+docker compose up -d
+```
+
+### 3. Database Schema (Drizzle)
+After the database is running, push the schema:
+```bash
+npx drizzle-kit push
+```
+
+### 4. Run Development Server
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project follows the **Feature-Sliced Design (FSD)** architecture.
+- `app`: Next.js App Router and entry points.
+- `pages`: Higher-level page components.
+- `widgets`: Compositional components.
+- `features`: User-facing actions and business logic.
+- `entities`: Business entities (User, Goal, etc.).
+- `shared`: Reusable utilities, API clients, and UI components.
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Framework**: Next.js 15+ (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **State Management**: Zustand
+- **Database**: PostgreSQL (via Docker)
+- **ORM**: Drizzle ORM
+- **Auth**: Better-Auth (with Google OAuth)

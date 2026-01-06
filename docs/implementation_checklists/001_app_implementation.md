@@ -19,7 +19,7 @@ Based on `docs/002_product_requirements.md`.
 
 ## Phase 1: Core Loop (Foundation)
 ### Authentication & User (FR-001, FR-002, FR-003)
-- [ ] Implement Better-Auth (Google Login).
+- [x] Implement Better-Auth (Google Login).
 - [x] Create Database Schema (Users, Sessions, etc.) via Drizzle ORM.
 - [ ] Implement Profile Settings Page (Nickname, Avatar).
 - [ ] Implement Onboarding Guard (Redirect if profile/persona incomplete).
