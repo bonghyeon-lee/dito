@@ -11,13 +11,20 @@ import { revalidatePath } from "next/cache";
 // Wait, I saw better-auth in the schema.
 
 export async function completeOnboarding(userId: string, persona: any) {
+    console.log("Server Action: completeOnboarding called");
+    console.log("UserID:", userId);
+    console.log("Persona Payload:", JSON.stringify(persona, null, 2));
+
     try {
-        await db.update(user)
+        const result = await db.update(user)
             .set({
                 lastOnboardedAt: new Date(),
                 persona: persona
             })
-            .where(eq(user.id, userId));
+            .where(eq(user.id, userId))
+            .returning(); // Return the updated row to verify
+
+        console.log("DB Update Result:", result);
 
         revalidatePath("/");
         return { success: true };

@@ -2,70 +2,99 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useDeepSearchStore } from "@/features/goals/model/deepSearchStore";
+import { useUserStore } from "@/entities/user";
 import { Button, Card } from "@/shared/ui";
-import { CoachCard, type CoachStyle } from "@/entities/coach";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Target, Calendar, Sparkles, ChevronRight, Check, User } from "lucide-react";
+import { Sparkles, Calendar, Zap, ArrowRight, ArrowLeft, Check, User, Target, ChevronRight } from "lucide-react";
+import { v4 as uuidv4 } from "uuid";
+import { cn } from "@/shared/lib/utils";
 
+// Mock Coach Presets (Move to DB later)
 const COACH_PRESETS = [
-    {
-        id: "spartan-1",
-        name: "커맨더 드라코",
-        description: "변명은 통하지 않습니다. 강력한 규율과 책임감으로 당신을 한계 너머로 밀어붙입니다.",
-        style: "SPARTAN" as CoachStyle,
-    },
-    {
-        id: "supportive-1",
-        name: "코치 루나",
-        description: "멘탈 케어가 최우선입니다. 부드러운 격려와 함께 과정 속에서 즐거움을 찾도록 도와드립니다.",
-        style: "SUPPORTIVE" as CoachStyle,
-    },
-    {
-        id: "strategic-1",
-        name: "설계자 오리온",
-        description: "노력보다 시스템이 중요합니다. 최적화된 루틴과 견고한 프레임워크를 설계해드립니다.",
-        style: "STRATEGIC" as CoachStyle,
-    }
+    { id: "sparring", name: "스파르타 교관", desc: "강력한 규율과 팩트 폭격", color: "from-red-500 to-orange-600" },
+    { id: "tender", name: "감성 멘토", desc: "따뜻한 위로와 긍정 에너지", color: "from-pink-500 to-rose-400" },
+    { id: "logic", name: "데이터 분석가", desc: "냉철한 분석과 효율 극대화", color: "from-blue-500 to-cyan-400" },
 ];
 
-export default function NewGoalPage() {
+export default function GoalCreationPage() {
     const router = useRouter();
-    const [step, setStep] = useState(1);
-    const [formData, setFormData] = useState({
-        title: "",
-        description: "",
-        coachId: "",
-        duration: "30",
-    });
+    const {
+        goalTitle, goalDescription, selectedCoach,
+        setGoalInput, setCoach,
+        isGenerating, setGenerating,
+        generatedPlan, setPlan, reset
+    } = useDeepSearchStore();
+    const { persona } = useUserStore();
 
-    const handleNext = () => setStep((s) => s + 1);
-    const handleBack = () => {
-        if (step === 1) router.back();
-        else setStep((s) => s - 1);
+    const [step, setStep] = useState(1);
+
+    const handleGenerate = async () => {
+        if (!goalTitle || !selectedCoach) return;
+
+        setGenerating(true);
+        setStep(3); // Loading View
+
+        try {
+            const response = await fetch("/api/goals/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    goal_title: goalTitle,
+                    goal_description: goalDescription,
+                    user_persona: persona,
+                    coach_style: selectedCoach,
+                }),
+            });
+
+            if (!response.ok) throw new Error("Generation failed");
+
+            const rawPlan = await response.json();
+
+            // Add UUIDs for UI handling
+            const planWithIds = {
+                ...rawPlan,
+                milestones: rawPlan.milestones.map((m: any) => ({ ...m, id: uuidv4() })),
+                routines: rawPlan.routines.map((r: any) => ({ ...r, id: uuidv4() })),
+            };
+
+            setPlan(planWithIds);
+            setStep(4); // Review View
+        } catch (error) {
+            console.error(error);
+            alert("Failed to generate plan. Please try again.");
+            setStep(2); // Go back to coach selection
+        } finally {
+            setGenerating(false);
+        }
     };
 
-    const isStep1Valid = formData.title.trim().length > 0;
-    const isStep2Valid = formData.coachId !== "";
+    const handleConfirm = async () => {
+        // Mock save logic
+        alert("Goal Created! (Mock)");
+        router.push("/");
+    };
 
     return (
-        <main className="min-h-screen bg-zinc-950 text-white p-6 md:p-12 lg:p-24">
-            <div className="max-w-4xl mx-auto space-y-12">
+        <main className="min-h-screen bg-zinc-950 text-white p-6 md:p-12 lg:p-24 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto space-y-12 relative z-10">
+
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div className="space-y-4">
                         <button
-                            onClick={handleBack}
-                            className="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors group"
+                            onClick={() => step > 1 && setStep(step - 1)}
+                            className={`flex items-center gap-2 text-zinc-500 hover:text-white transition-colors group ${step === 1 ? 'invisible' : ''}`}
                         >
                             <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
                             뒤로
                         </button>
-                        <h1 className="text-4xl font-black tracking-tighter italic">미션 정의하기</h1>
+                        <h1 className="text-4xl font-black tracking-tighter italic">
+                            {step === 4 ? "작전 계획 수립" : "미션 정의하기"}
+                        </h1>
                     </div>
-
-                    {/* Stepper */}
                     <div className="flex gap-2">
-                        {[1, 2, 3].map((s) => (
+                        {[1, 2, 3, 4].map((s) => (
                             <div
                                 key={s}
                                 className={cn(
@@ -77,148 +106,194 @@ export default function NewGoalPage() {
                     </div>
                 </div>
 
-                <div className="grid lg:grid-cols-[1fr,320px] gap-12 items-start">
-                    <div className="space-y-12">
-                        <AnimatePresence mode="wait">
-                            {step === 1 && (
-                                <motion.div
-                                    key="step1"
-                                    initial={{ x: 20, opacity: 0 }}
-                                    animate={{ x: 0, opacity: 1 }}
-                                    exit={{ x: -20, opacity: 0 }}
-                                    className="space-y-8"
-                                >
-                                    <div className="space-y-2">
-                                        <label className="text-zinc-500 text-xs font-bold uppercase tracking-widest">목표 제목</label>
-                                        <input
-                                            type="text"
-                                            value={formData.title}
-                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                            placeholder="예: 양자컴퓨팅 마스터하기, 마라톤 완주"
-                                            className="w-full bg-transparent border-b-2 border-zinc-800 focus:border-white outline-none py-4 text-2xl font-medium transition-colors placeholder:text-zinc-800"
-                                        />
-                                    </div>
+                <AnimatePresence mode="wait">
+                    {/* Step 1: Goal Input */}
+                    {step === 1 && (
+                        <motion.div
+                            key="step1"
+                            initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                            className="space-y-8"
+                        >
+                            <div className="space-y-2">
+                                <label className="text-zinc-500 text-xs font-bold uppercase tracking-widest">목표 제목</label>
+                                <input
+                                    type="text"
+                                    placeholder="예: 3개월 안에 바디프로필 찍기"
+                                    className="w-full bg-transparent border-b-2 border-zinc-800 focus:border-white outline-none py-4 text-2xl font-medium transition-colors placeholder:text-zinc-800"
+                                    value={goalTitle}
+                                    onChange={(e) => setGoalInput(e.target.value, goalDescription)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-zinc-500 text-xs font-bold uppercase tracking-widest">동기 / 맥락 (선택사항)</label>
+                                <textarea
+                                    placeholder="현재 상황이나 특별한 제약사항이 있다면 알려주세요."
+                                    className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl p-6 h-40 outline-none focus:border-white/20 transition-colors resize-none"
+                                    value={goalDescription}
+                                    onChange={(e) => setGoalInput(goalTitle, e.target.value)}
+                                />
+                            </div>
+                            <Button
+                                size="lg"
+                                className="h-14 px-8 rounded-2xl font-bold bg-white text-black hover:bg-zinc-200"
+                                disabled={!goalTitle.trim()}
+                                onClick={() => setStep(2)}
+                            >
+                                코치 선택하기 <ChevronRight className="ml-2 h-5 w-5" />
+                            </Button>
+                        </motion.div>
+                    )}
 
-                                    <div className="space-y-2">
-                                        <label className="text-zinc-500 text-xs font-bold uppercase tracking-widest">동기 / 맥락 (선택사항)</label>
-                                        <textarea
-                                            value={formData.description}
-                                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                            placeholder="왜 지금 이 목표가 중요한가요?"
-                                            className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl p-6 h-40 outline-none focus:border-white/20 transition-colors resize-none"
-                                        />
-                                    </div>
-
-                                    <Button
-                                        size="lg"
-                                        onClick={handleNext}
-                                        disabled={!isStep1Valid}
-                                        className="h-14 px-8 rounded-2xl font-bold bg-white text-black hover:bg-zinc-200"
+                    {/* Step 2: Coach Selection */}
+                    {step === 2 && (
+                        <motion.div
+                            key="step2"
+                            initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                            className="space-y-8"
+                        >
+                            <div className="grid gap-4 md:grid-cols-3">
+                                {COACH_PRESETS.map((coach) => (
+                                    <button
+                                        key={coach.id}
+                                        onClick={() => setCoach(coach.id)}
+                                        className={cn(
+                                            "relative p-6 rounded-2xl border text-left transition-all h-60 flex flex-col justify-end group overflow-hidden",
+                                            selectedCoach === coach.id
+                                                ? "bg-zinc-100 border-white text-black"
+                                                : "bg-zinc-900/50 border-white/10 hover:border-white/30 text-white"
+                                        )}
                                     >
-                                        코치 선택하기
-                                        <ChevronRight className="ml-2 h-5 w-5" />
-                                    </Button>
-                                </motion.div>
-                            )}
+                                        <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${coach.color} opacity-20 filter blur-2xl -mr-10 -mt-10 transition-opacity group-hover:opacity-40`} />
+                                        <h3 className="text-xl font-bold mb-2 relative z-10">{coach.name}</h3>
+                                        <p className={cn("text-xs font-medium leading-relaxed relative z-10", selectedCoach === coach.id ? "text-zinc-600" : "text-zinc-400")}>{coach.desc}</p>
+                                    </button>
+                                ))}
+                            </div>
+                            <Button
+                                size="lg"
+                                className="h-14 px-8 rounded-2xl font-bold bg-violet-600 hover:bg-violet-700 text-white w-full md:w-auto"
+                                disabled={!selectedCoach}
+                                onClick={handleGenerate}
+                            >
+                                <Sparkles className="mr-2 h-5 w-5" /> Deep Search 실행
+                            </Button>
+                        </motion.div>
+                    )}
 
-                            {step === 2 && (
-                                <motion.div
-                                    key="step2"
-                                    initial={{ x: 20, opacity: 0 }}
-                                    animate={{ x: 0, opacity: 1 }}
-                                    exit={{ x: -20, opacity: 0 }}
-                                    className="space-y-8"
-                                >
-                                    <div className="grid gap-4">
-                                        {COACH_PRESETS.map((coach) => (
-                                            <CoachCard
-                                                key={coach.id}
-                                                {...coach}
-                                                isSelected={formData.coachId === coach.id}
-                                                onClick={() => setFormData({ ...formData, coachId: coach.id })}
-                                            />
-                                        ))}
-                                    </div>
+                    {/* Step 3: Loading */}
+                    {step === 3 && (
+                        <motion.div
+                            key="step3"
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                            className="flex flex-col items-center justify-center py-20 text-center space-y-8"
+                        >
+                            <div className="relative w-32 h-32">
+                                <div className="absolute inset-0 rounded-full border-4 border-violet-500/30"></div>
+                                <div className="absolute inset-0 rounded-full border-4 border-t-violet-500 animate-spin"></div>
+                                <Sparkles className="absolute inset-0 m-auto text-violet-400 h-10 w-10 animate-pulse" />
+                            </div>
+                            <div>
+                                <h2 className="text-2xl font-bold mb-2">최적의 경로를 설계 중입니다...</h2>
+                                <p className="text-zinc-500">
+                                    당신의 페르소나와 목표를 분석하여<br />
+                                    실현 가능한 로드맵을 생성하고 있어요.
+                                </p>
+                            </div>
+                        </motion.div>
+                    )}
 
-                                    <Button
-                                        size="lg"
-                                        onClick={handleNext}
-                                        disabled={!isStep2Valid}
-                                        className="h-14 px-8 rounded-2xl font-bold bg-white text-black hover:bg-zinc-200"
-                                    >
-                                        최종 점검
-                                        <ChevronRight className="ml-2 h-5 w-5" />
-                                    </Button>
-                                </motion.div>
-                            )}
-
-                            {step === 3 && (
-                                <motion.div
-                                    key="step3"
-                                    initial={{ x: 20, opacity: 0 }}
-                                    animate={{ x: 0, opacity: 1 }}
-                                    exit={{ x: -20, opacity: 0 }}
-                                    className="space-y-8 text-center py-12"
-                                >
-                                    <div className="h-24 w-24 bg-white rounded-full flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(255,255,255,0.2)]">
-                                        <Check className="h-12 w-12 text-black" />
-                                    </div>
-                                    <h2 className="text-3xl font-bold">준비되셨나요?</h2>
-                                    <p className="text-zinc-500 max-w-sm mx-auto">
-                                        선택하신 목표와 코치를 바탕으로 AI가 최적화된 로드맵을 생성할 준비가 되었습니다.
-                                    </p>
-
-                                    <Button
-                                        size="lg"
-                                        className="h-16 px-12 rounded-full font-black text-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 border-none shadow-xl"
-                                        onClick={() => router.push("/")}
-                                    >
-                                        로드맵 생성하기
-                                        <Sparkles className="ml-3 h-6 w-6" />
-                                    </Button>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-
-                    {/* Sidebar / Summary */}
-                    <div className="hidden lg:block space-y-6">
-                        <div className="p-8 rounded-3xl border border-white/5 bg-zinc-900/20 backdrop-blur-md space-y-6">
-                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-zinc-600">미션 요약</h3>
-
-                            <div className="space-y-4">
-                                <div className="flex gap-3">
-                                    <Target className="h-4 w-4 text-zinc-500 shrink-0 mt-1" />
-                                    <div className="space-y-1">
-                                        <p className="text-[10px] text-zinc-700 font-bold uppercase">목표</p>
-                                        <p className="text-sm font-medium text-zinc-300">{formData.title || "미입력"}</p>
-                                    </div>
+                    {/* Step 4: Plan Review */}
+                    {step === 4 && generatedPlan && (
+                        <motion.div
+                            key="step4"
+                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                            className="space-y-8"
+                        >
+                            {/* Coach Comment Bubble */}
+                            <div className="bg-gradient-to-r from-violet-600/20 to-indigo-600/20 border border-violet-500/30 p-6 rounded-2xl flex gap-4 items-start">
+                                <div className="h-10 w-10 rounded-full bg-violet-500 flex items-center justify-center text-xl shrink-0">
+                                    🤖
                                 </div>
-
-                                <div className="flex gap-3">
-                                    <User className="h-4 w-4 text-zinc-500 shrink-0 mt-1" />
-                                    <div className="space-y-1">
-                                        <p className="text-[10px] text-zinc-700 font-bold uppercase">전담 코치</p>
-                                        <p className="text-sm font-medium text-zinc-300">
-                                            {COACH_PRESETS.find(c => c.id === formData.coachId)?.name || "선택 안함"}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex gap-3">
-                                    <Calendar className="h-4 w-4 text-zinc-500 shrink-0 mt-1" />
-                                    <div className="space-y-1">
-                                        <p className="text-[10px] text-zinc-700 font-bold uppercase">기간</p>
-                                        <p className="text-sm font-medium text-zinc-300">{formData.duration}일</p>
-                                    </div>
+                                <div className="space-y-1">
+                                    <p className="text-xs font-bold text-violet-400 uppercase tracking-widest">Coach's Message</p>
+                                    <p className="text-zinc-200 leading-relaxed">"{generatedPlan.coach_comment}"</p>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
+
+                            <div className="grid gap-8">
+                                <section>
+                                    <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                        <Target className="h-4 w-4" /> Vision
+                                    </h3>
+                                    <p className="text-2xl font-black italic tracking-tighter text-white">
+                                        "{generatedPlan.vision}"
+                                    </p>
+                                </section>
+
+                                <div className="h-px bg-white/10" />
+
+                                <section>
+                                    <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                        <Calendar className="h-4 w-4" /> Milestones
+                                    </h3>
+                                    <div className="space-y-3">
+                                        {generatedPlan.milestones.map((m, i) => (
+                                            <div key={m.id} className="flex gap-4 items-center bg-zinc-900 border border-white/5 p-4 rounded-xl">
+                                                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center text-sm font-bold">
+                                                    {i + 1}
+                                                </div>
+                                                <div className="flex-1">
+                                                    <p className="font-bold text-zinc-200">{m.title}</p>
+                                                    <p className="text-xs text-zinc-500 mt-0.5">{m.deadline}</p>
+                                                </div>
+                                                <Button variant="ghost" size="sm" className="text-zinc-600 hover:text-red-400">
+                                                    <>{/* Delete Icon placeholder */}</>
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+
+                                <section>
+                                    <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                        <Zap className="h-4 w-4" /> Routines
+                                    </h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        {generatedPlan.routines.map((r) => (
+                                            <div key={r.id} className="flex gap-4 items-center bg-zinc-900/50 border border-white/5 p-4 rounded-xl">
+                                                <div className="w-1.5 h-8 bg-emerald-500 rounded-full" />
+                                                <div>
+                                                    <p className="font-medium text-zinc-200">{r.title}</p>
+                                                    <p className="text-xs text-emerald-400/80 mt-0.5">{r.frequency}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            </div>
+
+                            <div className="pt-8 flex gap-4">
+                                <Button
+                                    variant="ghost"
+                                    size="lg"
+                                    className="flex-1 h-16 rounded-xl border-white/10 hover:bg-white/5 text-zinc-400 border"
+                                    onClick={() => setStep(1)}
+                                >
+                                    다시 만들기
+                                </Button>
+                                <Button
+                                    size="lg"
+                                    className="flex-[2] h-16 rounded-xl font-bold text-lg bg-white text-black hover:bg-zinc-200"
+                                    onClick={handleConfirm}
+                                >
+                                    이대로 시작하기
+                                    <ArrowRight className="ml-2 h-5 w-5" />
+                                </Button>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </main>
     );
 }
-
-import { cn } from "@/shared/lib/utils";
