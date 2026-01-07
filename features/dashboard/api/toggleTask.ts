@@ -1,39 +1,61 @@
 "use server";
 
 import { db } from "@/shared/api/db";
-import { taskHistory } from "@/shared/api/db/schema";
+import { taskHistory, user } from "@/shared/api/db/schema";
 import { revalidatePath } from "next/cache";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 
 export async function toggleTask(taskId: number, userId: string, isRoutine: boolean) {
     const todayStr = new Date().toISOString().split('T')[0];
+    const XP_REWARD = isRoutine ? 10 : 50;
 
     try {
-        // Check if existing record exists
-        const existingRecord = await db.query.taskHistory.findFirst({
-            where: and(
-                eq(taskHistory.taskId, taskId),
-                eq(taskHistory.userId, userId),
-                // For Routines, we check date. For Milestones, we check existence (or date doesn't matter much if only one record allowed)
-                isRoutine ? eq(taskHistory.completionDate, todayStr) : undefined
-            )
+        // 1. Transaction to ensure consistency
+        await db.transaction(async (tx) => {
+            // Check existing record
+            const existingRecord = await tx.query.taskHistory.findFirst({
+                where: and(
+                    eq(taskHistory.taskId, taskId),
+                    eq(taskHistory.userId, userId),
+                    isRoutine ? eq(taskHistory.completionDate, todayStr) : undefined
+                )
+            });
+
+            let xpChange = 0;
+
+            if (existingRecord) {
+                // DELETE (Uncheck) -> Subtract XP
+                await tx.delete(taskHistory).where(eq(taskHistory.id, existingRecord.id));
+                xpChange = -XP_REWARD;
+            } else {
+                // INSERT (Check) -> Add XP
+                await tx.insert(taskHistory).values({
+                    taskId,
+                    userId,
+                    completionDate: todayStr,
+                    isCompleted: true
+                });
+                xpChange = XP_REWARD;
+            }
+
+            // Update User XP & Level
+            // Fetch current user data
+            const currentUser = await tx.query.user.findFirst({
+                where: eq(user.id, userId)
+            });
+
+            if (currentUser) {
+                const newXp = Math.max(0, (currentUser.xp || 0) + xpChange);
+                const newLevel = Math.floor(newXp / 100) + 1;
+
+                await tx.update(user)
+                    .set({ xp: newXp, level: newLevel })
+                    .where(eq(user.id, userId));
+            }
         });
 
-        if (existingRecord) {
-            // If exists, toggle it (or delete it to uncheck?)
-            // If we simply delete rows for "uncheck":
-            await db.delete(taskHistory).where(eq(taskHistory.id, existingRecord.id));
-        } else {
-            // If not exists, insert it
-            await db.insert(taskHistory).values({
-                taskId,
-                userId,
-                completionDate: todayStr,
-                isCompleted: true
-            });
-        }
-
         revalidatePath("/");
+        revalidatePath(`/goals`); // If details page uses this
         return { success: true };
     } catch (error) {
         console.error("Toggle Task Error:", error);

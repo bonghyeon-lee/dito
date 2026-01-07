@@ -88,7 +88,7 @@ export default async function Home() {
   }
 
   // Authenticated Dashboard with Legacy Layout restored
-  const { goals, todayTasks, briefing } = dashboardData;
+  const { goals, todayTasks, briefing, gamification } = dashboardData;
   const userName = session.user.name || "User";
   const userNickname = (session.user as any).nickname || userName;
 
@@ -132,16 +132,32 @@ export default async function Home() {
 
           {/* Side Widgets */}
           <div className="hidden md:block space-y-6">
+            {/* Level & XP Widget */}
             <div className="p-6 rounded-3xl bg-zinc-900/30 border border-white/5 space-y-4">
               <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
-                <Sparkles className="h-3 w-3" /> Streak
+                <Sparkles className="h-3 w-3 text-violet-500" /> Level {gamification.level}
               </h3>
-              <div className="flex items-end gap-2">
-                <span className="text-4xl font-black text-white">12</span>
-                <span className="text-sm font-medium text-zinc-500 mb-1">days</span>
+              <div className="flex items-end justify-between gap-2">
+                <span className="text-2xl font-bold text-white">{gamification.xp % 100} <span className="text-base text-zinc-500 font-normal">/ 100 XP</span></span>
               </div>
               <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
-                <div className="h-full bg-orange-500 w-[60%]" />
+                <div className="h-full bg-violet-500 transition-all duration-500" style={{ width: `${gamification.xp % 100}%` }} />
+              </div>
+            </div>
+
+            {/* Streak Widget */}
+            <div className="p-6 rounded-3xl bg-zinc-900/30 border border-white/5 space-y-4">
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+                <Sparkles className="h-3 w-3 text-orange-500" /> Streak
+              </h3>
+              <div className="flex items-end gap-2">
+                <span className="text-4xl font-black text-white">{gamification.streak}</span>
+                <span className="text-sm font-medium text-zinc-500 mb-1">days</span>
+              </div>
+              {/* Simple visual for streak: generic progress or just static for now */}
+              <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                <div className="h-full bg-orange-500 w-full opacity-20" />
+                <div className="h-full bg-orange-500 transition-all duration-500" style={{ width: `${Math.min(gamification.streak * 10, 100)}%` }} />
               </div>
             </div>
 

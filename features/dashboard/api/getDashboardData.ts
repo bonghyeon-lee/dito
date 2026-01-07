@@ -3,8 +3,10 @@
 import { db } from "@/shared/api/db";
 import { goals, tasks, taskHistory, coachPresets, userPersonas } from "@/shared/api/db/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
+import { user } from "@/shared/api/db/schema";
 
 import { generateDailyBriefing } from "@/features/dashboard/api/generateDailyBriefing";
+import { getStreak } from "@/features/gamification/api/getStreak";
 
 export async function getDashboardData(userId: string) {
     if (!userId) return null;
@@ -105,9 +107,20 @@ export async function getDashboardData(userId: string) {
     // 4. Generate Daily Briefing
     const briefing = await generateDailyBriefing(userId);
 
+    // 5. Gamification Data
+    const streak = await getStreak(userId);
+    const userData = await db.query.user.findFirst({
+        where: eq(user.id, userId)
+    });
+
     return {
         goals: goalsWithProgress,
         todayTasks,
-        briefing
+        briefing,
+        gamification: {
+            streak,
+            xp: userData?.xp || 0,
+            level: userData?.level || 1
+        }
     };
 }
