@@ -50,7 +50,7 @@ Based on `docs/002_product_requirements.md`.
 ### Intelligent Features (FR-005, FR-009, FR-014)
 - [x] **AI Interview**: Connect Chat UI to LLM with streaming response.
 - [x] **Deep Search (Roadmap Gen)**: Implement Agent to generate Milestone/Routine from Goal.
-- [ ] **Daily Coach Feedback**: Implement daily summary generation based on activity logs.
+- [x] **Daily Coach Feedback**: Implement daily summary generation based on activity logs.
 
 ## Phase 3: Polish & Expansion (Social/Gamification)
 ### Visualization & UX (FR-014, NFR-5.4)

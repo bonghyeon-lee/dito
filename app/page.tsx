@@ -88,7 +88,7 @@ export default async function Home() {
   }
 
   // Authenticated Dashboard with Legacy Layout restored
-  const { goals, todayTasks } = dashboardData;
+  const { goals, todayTasks, briefing } = dashboardData;
   const userName = session.user.name || "User";
   const userNickname = (session.user as any).nickname || userName;
 
@@ -112,10 +112,10 @@ export default async function Home() {
         {/* Daily Briefing */}
         <DailyBriefing
           userName={userNickname}
-          summary="오늘은 설정한 목표들에 집중하는 날입니다. 작은 성취가 모여 큰 변화를 만듭니다."
-          quote={{
-            text: "시작이 반이다. 하지만 나머지 반은 끝까지 해내는 것이다.",
-            author: "Aristotle"
+          summary={briefing?.content || "오늘도 힘찬 하루 보내세요!"}
+          quote={briefing?.quote || {
+            text: "시작이 반이다.",
+            author: "속담"
           }}
         />
 

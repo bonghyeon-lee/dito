@@ -4,6 +4,8 @@ import { db } from "@/shared/api/db";
 import { goals, tasks, taskHistory, coachPresets, userPersonas } from "@/shared/api/db/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 
+import { generateDailyBriefing } from "@/features/dashboard/api/generateDailyBriefing";
+
 export async function getDashboardData(userId: string) {
     if (!userId) return null;
 
@@ -100,8 +102,12 @@ export async function getDashboardData(userId: string) {
         };
     });
 
+    // 4. Generate Daily Briefing
+    const briefing = await generateDailyBriefing(userId);
+
     return {
         goals: goalsWithProgress,
-        todayTasks
+        todayTasks,
+        briefing
     };
 }

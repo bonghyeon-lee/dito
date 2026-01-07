@@ -126,6 +126,15 @@ export const chatSessions = pgTable("chat_sessions", {
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const dailyBriefings = pgTable("daily_briefings", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id").notNull().references(() => user.id),
+    date: date("date").notNull().defaultNow(), // Should verify uniqueness per user per day in logic or composite index
+    content: text("content").notNull(),
+    quote: jsonb("quote"), // { text: string, author: string }
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // --- Relations ---
 
 export const userRelations = relations(user, ({ one, many }) => ({
