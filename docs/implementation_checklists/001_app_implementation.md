@@ -48,13 +48,13 @@ Based on `docs/002_product_requirements.md`.
 - [ ] Implement Prompt Management System (Config/DB).
 
 ### Intelligent Features (FR-005, FR-009, FR-014)
-- [ ] **AI Interview**: Connect Chat UI to LLM with streaming response.
-- [ ] **Deep Search (Roadmap Gen)**: Implement Agent to generate Milestone/Routine from Goal.
+- [x] **AI Interview**: Connect Chat UI to LLM with streaming response.
+- [x] **Deep Search (Roadmap Gen)**: Implement Agent to generate Milestone/Routine from Goal.
 - [ ] **Daily Coach Feedback**: Implement daily summary generation based on activity logs.
 
 ## Phase 3: Polish & Expansion (Social/Gamification)
 ### Visualization & UX (FR-014, NFR-5.4)
-- [ ] Implement Goal Progress Visualization (Map View/Flag).
+- [x] Implement Goal Progress Visualization (Map View/Flag).
 - [ ] Implement Routine Streak/Heatmap.
 - [ ] Apply Skeleton UI for loading states.
 - [ ] Optimize transitions and interactions (Framer Motion etc.).
