@@ -10,6 +10,7 @@ import { Sparkles, Calendar, Zap, ArrowRight, ArrowLeft, Check, User, Target, Ch
 import { v4 as uuidv4 } from "uuid";
 import { cn } from "@/shared/lib/utils";
 import { createGoal } from "@/features/goals/api/createGoal";
+import { PersonaSelector } from "@/features/goals/ui/PersonaSelector";
 
 // Mock Coach Presets (Move to DB later)
 const COACH_PRESETS = [
@@ -26,7 +27,9 @@ export default function GoalCreationPage() {
         isGenerating, setGenerating,
         generatedPlan, setPlan, reset
     } = useDeepSearchStore();
-    const { activePersona: persona, id: userId } = useUserStore();
+    const { activePersona: defaultPersona, id: userId, setActivePersonaId } = useUserStore();
+    const [selectedPersonaId, setSelectedPersonaId] = useState<number | null>(defaultPersona?.id || null);
+    const [selectedPersona, setSelectedPersona] = useState<any>(defaultPersona);
     const [isSaving, setIsSaving] = useState(false);
 
     const [step, setStep] = useState(1);
@@ -35,7 +38,8 @@ export default function GoalCreationPage() {
         if (!goalTitle || !selectedCoach) return;
 
         setGenerating(true);
-        setStep(3); // Loading View
+        setGenerating(true);
+        setStep(4); // Loading View
 
         try {
             const response = await fetch("/api/goals/generate", {
@@ -44,7 +48,7 @@ export default function GoalCreationPage() {
                 body: JSON.stringify({
                     goal_title: goalTitle,
                     goal_description: goalDescription,
-                    user_persona: persona,
+                    user_persona: selectedPersona,
                     coach_style: selectedCoach,
                 }),
             });
@@ -61,11 +65,11 @@ export default function GoalCreationPage() {
             };
 
             setPlan(planWithIds);
-            setStep(4); // Review View
+            setStep(5); // Review View
         } catch (error) {
             console.error(error);
             alert("Failed to generate plan. Please try again.");
-            setStep(2); // Go back to coach selection
+            setStep(3); // Go back to coach selection
         } finally {
             setGenerating(false);
         }
@@ -86,7 +90,7 @@ export default function GoalCreationPage() {
                     description: goalDescription,
                     coachId: selectedCoach
                 },
-                persona,
+                selectedPersona,
                 {
                     milestones: generatedPlan.milestones,
                     routines: generatedPlan.routines
@@ -122,11 +126,11 @@ export default function GoalCreationPage() {
                             뒤로
                         </button>
                         <h1 className="text-4xl font-black tracking-tighter italic">
-                            {step === 4 ? "작전 계획 수립" : "미션 정의하기"}
+                            {step === 5 ? "작전 계획 수립" : "미션 정의하기"}
                         </h1>
                     </div>
                     <div className="flex gap-2">
-                        {[1, 2, 3, 4].map((s) => (
+                        {[1, 2, 3, 4, 5].map((s) => (
                             <div
                                 key={s}
                                 className={cn(
@@ -171,13 +175,47 @@ export default function GoalCreationPage() {
                                 disabled={!goalTitle.trim()}
                                 onClick={() => setStep(2)}
                             >
-                                코치 선택하기 <ChevronRight className="ml-2 h-5 w-5" />
+                                다음: 페르소나 선택 <ChevronRight className="ml-2 h-5 w-5" />
                             </Button>
                         </motion.div>
                     )}
 
-                    {/* Step 2: Coach Selection */}
+                    {/* Step 2: Persona Selection */}
                     {step === 2 && (
+                        <motion.div
+                            key="step2"
+                            initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                            className="space-y-8"
+                        >
+                            <div className="space-y-4">
+                                <h2 className="text-2xl font-bold">이 미션의 수행자는 누구인가요?</h2>
+                                <p className="text-zinc-400">자신의 역할에 맞는 페르소나를 선택하거나 새로 정의하세요.</p>
+                            </div>
+
+                            <PersonaSelector
+                                selectedPersonaId={selectedPersonaId}
+                                selectedPersona={selectedPersona}
+                                onSelect={(id, persona) => {
+                                    setSelectedPersonaId(id);
+                                    setSelectedPersona(persona);
+                                }}
+                            />
+
+                            <div className="flex justify-end pt-8">
+                                <Button
+                                    size="lg"
+                                    className="h-14 px-8 rounded-2xl font-bold bg-white text-black hover:bg-zinc-200"
+                                    disabled={selectedPersonaId === null}
+                                    onClick={() => setStep(3)}
+                                >
+                                    다음: 코치 선택 <ChevronRight className="ml-2 h-5 w-5" />
+                                </Button>
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {/* Step 3: Coach Selection */}
+                    {step === 3 && (
                         <motion.div
                             key="step2"
                             initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
@@ -212,8 +250,8 @@ export default function GoalCreationPage() {
                         </motion.div>
                     )}
 
-                    {/* Step 3: Loading */}
-                    {step === 3 && (
+                    {/* Step 4: Loading */}
+                    {step === 4 && (
                         <motion.div
                             key="step3"
                             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -234,8 +272,8 @@ export default function GoalCreationPage() {
                         </motion.div>
                     )}
 
-                    {/* Step 4: Plan Review */}
-                    {step === 4 && generatedPlan && (
+                    {/* Step 5: Plan Review */}
+                    {step === 5 && generatedPlan && (
                         <motion.div
                             key="step4"
                             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}

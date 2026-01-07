@@ -79,7 +79,8 @@ export const coachPresets = pgTable("coach_presets", {
 export const goals = pgTable("goals", {
     id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     userId: text("user_id").notNull().references(() => user.id),
-    userPersonaId: bigint("user_persona_id", { mode: "number" }).notNull().references(() => userPersonas.id),
+    userPersonaId: bigint("user_persona_id", { mode: "number" }).references(() => userPersonas.id), // Nullable for instant personas
+    personaSnapshot: jsonb("persona_snapshot").notNull(), // Stores the persona state at goal creation
     coachPresetId: text("coach_preset_id").notNull().references(() => coachPresets.id),
     title: text("title").notNull(),
     description: text("description"),

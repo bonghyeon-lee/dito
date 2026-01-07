@@ -6,11 +6,12 @@ interface GoalHeaderProps {
     title: string;
     description?: string | null;
     coachName: string;
+    personaName: string;
     daysLeft: number;
     progress: number;
 }
 
-export function GoalHeader({ title, description, coachName, daysLeft, progress }: GoalHeaderProps) {
+export function GoalHeader({ title, description, coachName, personaName, daysLeft, progress }: GoalHeaderProps) {
     return (
         <div className="relative overflow-hidden rounded-3xl bg-zinc-900 border border-white/5 p-6 md:p-8">
             {/* Background Gradients */}
@@ -42,6 +43,11 @@ export function GoalHeader({ title, description, coachName, daysLeft, progress }
                         <span className="flex items-center gap-1.5">
                             <div className="h-2 w-2 rounded-full bg-green-500" />
                             Coach {coachName}
+                        </span>
+                        <span className="w-1 h-1 rounded-full bg-zinc-800" />
+                        <span className="flex items-center gap-1.5">
+                            <div className="h-2 w-2 rounded-full bg-violet-500" />
+                            Persona {personaName}
                         </span>
                         <span className="w-1 h-1 rounded-full bg-zinc-800" />
                         <span className="flex items-center gap-1.5">

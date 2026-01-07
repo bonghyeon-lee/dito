@@ -50,7 +50,10 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
 
     return (
         <div className="max-w-4xl mx-auto space-y-12">
-            <GoalHeader {...goal} />
+            <GoalHeader
+                {...goal}
+                personaName={(goal.personaSnapshot as any)?.name || goal.userPersona?.name || "Unknown"}
+            />
 
             <div className="space-y-6">
                 <h2 className="text-2xl font-bold px-4 md:px-0">나의 로드맵</h2>

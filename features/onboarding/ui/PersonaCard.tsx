@@ -61,7 +61,7 @@ export function PersonaCard({ persona, isActive, onSelect, compact = false }: Pe
                         <div className="space-y-4">
                             <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">동적 특성</h3>
                             <div className="grid gap-3">
-                                {(persona.traits?.traits || persona.traits || []).map((trait: any, i: number) => {
+                                {(Array.isArray(persona.traits) ? persona.traits : persona.traits?.traits || []).map((trait: any, i: number) => {
                                     const Icon = trait.icon === "Zap" ? Zap : trait.icon === "Target" ? Target : Shield;
                                     return (
                                         <div key={i} className="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
