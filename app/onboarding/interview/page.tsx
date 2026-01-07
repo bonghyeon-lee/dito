@@ -1,51 +1,101 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ChatWindow, type Message } from "@/widgets/chat";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 
-const INITIAL_MESSAGES: Message[] = [
-    {
-        role: "assistant",
-        content: "안녕하세요! 초기 테스트 결과를 분석해보았어요. 성취 지향적인 성향이 강하신 편이지만, 때로는 계획을 세우는 데 너무 많은 에너지를 쓰시는 것 같아요. 혹시 꼭 이루고 싶지만, 시작하기 망설여졌던 목표가 있으신가요?"
-    }
-];
+const INITIAL_MESSAGE: Message = {
+    role: 'assistant',
+    content: "안녕하세요! 초기 테스트 결과를 분석해보았어요. 성취 지향적인 성향이 강하신 편이지만, 때로는 계획을 세우는 데 너무 많은 에너지를 쓰시는 것 같아요. 혹시 꼭 이루고 싶지만, 시작하기 망설여졌던 목표가 있으신가요?"
+};
+
+function useCustomChat({ api, initialMessages }: { api: string, initialMessages: Message[] }) {
+    const [messages, setMessages] = useState<Message[]>(initialMessages);
+    const [status, setStatus] = useState<'ready' | 'submitted' | 'streaming' | 'error'>('ready');
+
+    const sendMessage = async (message: Message) => {
+        setStatus('submitted');
+        const newMessages = [...messages, message];
+        setMessages(newMessages);
+
+        try {
+            const response = await fetch(api, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: newMessages }),
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch');
+            if (!response.body) throw new Error('No body');
+
+            setStatus('streaming');
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let assistantMessage = { role: 'assistant' as const, content: '' };
+
+            setMessages(prev => [...prev, assistantMessage]);
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
+                assistantMessage.content += chunk;
+
+                // Update the last message
+                setMessages(prev => {
+                    const updated = [...prev];
+                    updated[updated.length - 1] = { ...assistantMessage };
+                    return updated;
+                });
+            }
+            setStatus('ready');
+        } catch (error) {
+            console.error(error);
+            setStatus('error');
+        }
+    };
+
+    return { messages, status, sendMessage };
+}
 
 export default function OnboardingInterviewPage() {
     const router = useRouter();
-    const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
-    const [isTyping, setIsTyping] = useState(false);
-    const [step, setStep] = useState(0);
 
-    const handleSendMessage = (content: string) => {
-        const userMessage: Message = { role: "user", content };
-        setMessages((prev) => [...prev, userMessage]);
+    // Connect to the AI API
+    // Connect to the AI API
+    const { messages, status, sendMessage } = useCustomChat({
+        api: "/api/chat/interview",
+        initialMessages: [INITIAL_MESSAGE],
+    });
 
-        if (step < 2) {
-            setIsTyping(true);
-            // Mock AI Response
-            setTimeout(() => {
-                let aiContent = "";
-                if (step === 0) {
-                    aiContent = "정말 멋진 목표네요. 완벽주의적인 성향이 이 꿈을 시작하는 데 어떤 영향을 미치고 있다고 생각하시나요?";
-                } else if (step === 1) {
-                    aiContent = "그렇군요. 그 부분은 목표를 작고 실행 가능한 마일스톤으로 쪼개서 해결해볼 수 있을 것 같아요. 마지막으로 하나만 더 여쭤볼게요. 난관에 부딪혔을 때, 강하게 밀어붙여주는 코치가 좋으신가요, 아니면 스스로를 돌아보게 도와주는 코치가 좋으신가요?";
-                }
+    // Manual input state management since useChat v6+ might have decoupled it or types are tricky
+    const [input, setInput] = useState("");
+    const isLoading = status === "streaming" || status === "submitted";
 
-                setMessages((prev) => [...prev, { role: "assistant", content: aiContent }]);
-                setIsTyping(false);
-                setStep((prev) => prev + 1);
-            }, 1500);
-        } else {
-            // End of interview
-            setIsTyping(true);
-            setTimeout(() => {
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setInput(e.target.value);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!input.trim() || isLoading) return;
+
+        const userMessage = input;
+        setInput(""); // Clear input immediately
+        await sendMessage({ role: 'user', content: userMessage } as any);
+    };
+
+    // Auto-redirect after some turns (e.g., 5 messages total)
+    useEffect(() => {
+        if (messages.length >= 6 && !isLoading) {
+            const timer = setTimeout(() => {
                 router.push("/onboarding/result");
             }, 2000);
+            return () => clearTimeout(timer);
         }
-    };
+    }, [messages, isLoading, router]);
 
     return (
         <main className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6 pb-24">
@@ -78,9 +128,11 @@ export default function OnboardingInterviewPage() {
                     transition={{ delay: 0.2 }}
                 >
                     <ChatWindow
-                        messages={messages}
-                        onSendMessage={handleSendMessage}
-                        isTyping={isTyping}
+                        messages={messages as any} // Type assertion due to slight mismatch in 'role' union
+                        input={input}
+                        handleInputChange={handleInputChange}
+                        handleSubmit={handleSubmit}
+                        isLoading={isLoading}
                         placeholder="Dito에게 자유롭게 이야기해주세요..."
                     />
                 </motion.div>

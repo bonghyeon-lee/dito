@@ -12,13 +12,21 @@ export type Message = {
 
 interface ChatWindowProps {
     messages: Message[];
-    onSendMessage: (message: string) => void;
-    isTyping?: boolean;
+    input: string;
+    handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    handleSubmit: (e: React.FormEvent) => void;
+    isLoading?: boolean;
     placeholder?: string;
 }
 
-export function ChatWindow({ messages, onSendMessage, isTyping, placeholder = "메시지를 입력하세요..." }: ChatWindowProps) {
-    const [input, setInput] = useState("");
+export function ChatWindow({
+    messages,
+    input,
+    handleInputChange,
+    handleSubmit,
+    isLoading,
+    placeholder = "메시지를 입력하세요..."
+}: ChatWindowProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -29,15 +37,7 @@ export function ChatWindow({ messages, onSendMessage, isTyping, placeholder = "�
 
     useEffect(() => {
         scrollToBottom();
-    }, [messages, isTyping]);
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (input.trim() && !isTyping) {
-            onSendMessage(input.trim());
-            setInput("");
-        }
-    };
+    }, [messages, isLoading]);
 
     return (
         <div className="flex flex-col h-[500px] bg-zinc-900/30 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-xl">
@@ -72,7 +72,7 @@ export function ChatWindow({ messages, onSendMessage, isTyping, placeholder = "�
                     </div>
                 ))}
 
-                {isTyping && (
+                {isLoading && (
                     <div className="flex items-start gap-3">
                         <div className="h-8 w-8 rounded-full bg-zinc-800 border border-white/5 flex items-center justify-center shrink-0">
                             <Bot className="h-4 w-4 text-zinc-400" />
@@ -94,16 +94,16 @@ export function ChatWindow({ messages, onSendMessage, isTyping, placeholder = "�
                 <input
                     type="text"
                     value={input}
-                    onChange={(e) => setInput(e.target.value)}
+                    onChange={handleInputChange}
                     placeholder={placeholder}
                     className="flex-1 bg-transparent border-none focus:ring-0 text-sm text-zinc-200 placeholder:text-zinc-600"
-                    disabled={isTyping}
+                    disabled={isLoading}
                 />
                 <Button
                     type="submit"
                     size="sm"
                     className="rounded-full h-10 w-10 p-0 flex items-center justify-center"
-                    disabled={!input.trim() || isTyping}
+                    disabled={!input.trim() || isLoading}
                 >
                     <Send className="h-4 w-4" />
                 </Button>

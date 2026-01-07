@@ -35,11 +35,11 @@ Based on `docs/002_product_requirements.md`.
 - [x] Design Data Model for Goals and Tasks.
 - [x] Implement Goal Creation Wizard UI.
 - [x] Implement Coach Selection UI.
-- [ ] Implement Roadmap View (Manual creation/editing initially).
+- [x] Implement Roadmap View (Manual creation/editing initially).
 
 ### Execution Loop (FR-011, FR-012, FR-013)
-- [ ] Implement Dashboard (Today's Tasks).
-- [ ] Implement Task Completion Logic (Checkbox).
+- [x] Implement Dashboard (Today's Tasks).
+- [x] Implement Task Completion Logic (Checkbox UI).
 - [ ] Implement Activity Log (Simple record).
 
 ## Phase 2: AI Brain (Intelligence)
