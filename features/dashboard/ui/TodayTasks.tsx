@@ -4,6 +4,7 @@ import { TaskItem } from "@/entities/task";
 import { CalendarCheck } from "lucide-react";
 import { useState } from "react";
 import { toggleTask } from "../api/toggleTask";
+import { motion } from "framer-motion";
 
 interface Task {
     id: number;
@@ -17,6 +18,21 @@ interface TodayTasksProps {
     userId: string;
 }
 
+const container = {
+    hidden: { opacity: 0 },
+    show: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.05
+        }
+    }
+};
+
+const item = {
+    hidden: { opacity: 0, y: 10 },
+    show: { opacity: 1, y: 0 }
+};
+
 export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
     const [tasks, setTasks] = useState(initialTasks);
 
@@ -25,10 +41,6 @@ export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
         setTasks(prev => prev.map(t => t.id === id ? { ...t, isCompleted: !t.isCompleted } : t));
 
         // Call server action (assuming routines are toggleable here)
-        // Note: We need to know if it isRoutine. TodayTasks presumably only shows Routines for now based on getDashboardData logic.
-        // Or if we mix milestones, we need a type discriminator.
-        // For now assuming all TodayTasks are routines or handled same way.
-        // getDashboardData returns `todayTasks` which are aggregated routines.
         const isRoutine = true;
         await toggleTask(id, userId, isRoutine);
     };
@@ -40,9 +52,14 @@ export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
                 <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest">Today's Focus</h3>
             </div>
 
-            <div className="space-y-3">
+            <motion.div
+                variants={container}
+                initial="hidden"
+                animate="show"
+                className="space-y-3"
+            >
                 {tasks.map((task) => (
-                    <div key={task.id} className="relative">
+                    <motion.div key={task.id} variants={item} className="relative">
                         <TaskItem
                             id={task.id}
                             title={task.title}
@@ -50,15 +67,15 @@ export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
                             dueDate={task.goalTitle} // Using dueDate prop to show goal context
                             onToggle={handleToggle}
                         />
-                    </div>
+                    </motion.div>
                 ))}
 
                 {tasks.length === 0 && (
-                    <div className="text-center py-12 border border-dashed border-white/5 rounded-2xl bg-zinc-900/30">
+                    <motion.div variants={item} className="text-center py-12 border border-dashed border-white/5 rounded-2xl bg-zinc-900/30">
                         <p className="text-zinc-500 text-sm">오늘 예정된 태스크가 없습니다.</p>
-                    </div>
+                    </motion.div>
                 )}
-            </div>
+            </motion.div>
         </div>
     );
 }

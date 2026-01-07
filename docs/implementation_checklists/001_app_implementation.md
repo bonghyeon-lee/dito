@@ -56,8 +56,8 @@ Based on `docs/002_product_requirements.md`.
 ### Visualization & UX (FR-014, NFR-5.4)
 - [x] Implement Goal Progress Visualization (Map View/Flag).
 - [x] Implement Routine Streak/Heatmap.
-- [ ] Apply Skeleton UI for loading states.
-- [ ] Optimize transitions and interactions (Framer Motion etc.).
+- [x] Apply Skeleton UI for loading states.
+- [x] Optimize transitions and interactions (Framer Motion etc.).
 
 ### Social & Notifications (FR-015 + Phase 3)
 - [x] Implement basic Level/Badge system.

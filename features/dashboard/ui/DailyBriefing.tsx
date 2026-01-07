@@ -1,4 +1,7 @@
+"use client";
+
 import { CloudSun, Quote } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface DailyBriefingProps {
     userName: string;
@@ -11,7 +14,12 @@ interface DailyBriefingProps {
 
 export function DailyBriefing({ userName, quote, summary }: DailyBriefingProps) {
     return (
-        <div className="relative overflow-hidden rounded-3xl bg-zinc-900/50 border border-white/5 p-8 transition-all hover:bg-zinc-900/80 group">
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="relative overflow-hidden rounded-3xl bg-zinc-900/50 border border-white/5 p-8 transition-all hover:bg-zinc-900/80 group"
+        >
             <div className="absolute top-0 right-0 -mr-16 -mt-16 h-64 w-64 rounded-full bg-orange-500/5 blur-3xl pointer-events-none group-hover:bg-orange-500/10 transition-colors" />
 
             <div className="relative z-10 space-y-6">
@@ -40,6 +48,6 @@ export function DailyBriefing({ userName, quote, summary }: DailyBriefingProps) 
                     </div>
                 )}
             </div>
-        </div>
+        </motion.div>
     );
 }
