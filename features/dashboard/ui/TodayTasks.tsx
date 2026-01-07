@@ -1,5 +1,9 @@
+"use client";
+
 import { TaskItem } from "@/entities/task";
 import { CalendarCheck } from "lucide-react";
+import { useState } from "react";
+import { toggleTask } from "../api/toggleTask";
 
 interface Task {
     id: number;
@@ -10,10 +14,25 @@ interface Task {
 
 interface TodayTasksProps {
     tasks: Task[];
-    onToggle: (id: number) => void;
+    userId: string;
 }
 
-export function TodayTasks({ tasks, onToggle }: TodayTasksProps) {
+export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
+    const [tasks, setTasks] = useState(initialTasks);
+
+    const handleToggle = async (id: number) => {
+        // Optimistic update
+        setTasks(prev => prev.map(t => t.id === id ? { ...t, isCompleted: !t.isCompleted } : t));
+
+        // Call server action (assuming routines are toggleable here)
+        // Note: We need to know if it isRoutine. TodayTasks presumably only shows Routines for now based on getDashboardData logic.
+        // Or if we mix milestones, we need a type discriminator.
+        // For now assuming all TodayTasks are routines or handled same way.
+        // getDashboardData returns `todayTasks` which are aggregated routines.
+        const isRoutine = true;
+        await toggleTask(id, userId, isRoutine);
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-2 px-1">
@@ -29,7 +48,7 @@ export function TodayTasks({ tasks, onToggle }: TodayTasksProps) {
                             title={task.title}
                             isCompleted={task.isCompleted}
                             dueDate={task.goalTitle} // Using dueDate prop to show goal context
-                            onToggle={onToggle}
+                            onToggle={handleToggle}
                         />
                     </div>
                 ))}

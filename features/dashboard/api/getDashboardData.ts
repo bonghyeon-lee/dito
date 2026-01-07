@@ -1,0 +1,107 @@
+"use server";
+
+import { db } from "@/shared/api/db";
+import { goals, tasks, taskHistory, coachPresets, userPersonas } from "@/shared/api/db/schema";
+import { eq, and, desc, sql } from "drizzle-orm";
+
+export async function getDashboardData(userId: string) {
+    if (!userId) return null;
+
+    // 1. Get ALL Active Goals
+    const activeGoals = await db.query.goals.findMany({
+        where: and(
+            eq(goals.userId, userId),
+            eq(goals.status, "ACTIVE")
+        ),
+        with: {
+            coachPreset: true,
+        },
+        orderBy: [desc(goals.createdAt)]
+    });
+
+    if (!activeGoals || activeGoals.length === 0) return null;
+
+    // 2. Get Tasks for ALL Active Goals
+    const goalIds = activeGoals.map(g => g.id);
+
+    // Using simple loop or Promise.all for now, or "inArray" query if preferred
+    // For MVP, let's fetch all tasks where goalId in goalIds
+    // Note: Drizzle's "inArray" needs to be imported
+
+    // Let's rely on finding all tasks for these goals
+    // But since we need to aggregate them for "Today's Tasks", we specifically want Routines for today.
+    // However, GoalList also shows "Progress" per goal, so we need milestones too.
+
+    // Let's fetch ALL tasks belonging to these goals
+    /* 
+       Ideally: 
+       const allTasks = await db.select().from(tasks).where(inArray(tasks.goalId, goalIds));
+    */
+
+    // Let's implement getting tasks individually for cleaner verification or just use raw query if easier.
+    // For now, let's map over goals to get their progress, and aggregate routines.
+
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const goalsWithProgress = await Promise.all(activeGoals.map(async (goal) => {
+        const goalTasks = await db.select().from(tasks).where(eq(tasks.goalId, goal.id));
+
+        // Fetch history
+        const history = await db.select().from(taskHistory).where(eq(taskHistory.userId, userId)); // Optimization opportunity later
+
+        const milestones = goalTasks.filter(t => t.type === "MILESTONE");
+        const completedMilestones = milestones.filter(m => history.some(h => h.taskId === m.id && h.isCompleted)).length;
+        const progress = milestones.length > 0 ? Math.round((completedMilestones / milestones.length) * 100) : 0;
+
+        // Calculate days left
+        const endDate = goal.endDate ? new Date(goal.endDate) : new Date(new Date().setDate(new Date().getDate() + 90)); // Default 90 days if null
+        const daysLeft = Math.ceil((endDate.getTime() - new Date().getTime()) / (1000 * 3600 * 24));
+
+        return {
+            id: goal.id,
+            title: goal.title,
+            progress,
+            daysLeft,
+            coachName: goal.coachPreset.name,
+            original: goal, // Keep original data if needed
+            milestones // Pass milestones if needed for drill-down later
+        };
+    }));
+
+    // Aggregate Today's Routines from ALL goals
+    // We need to fetch routines for all these goals. 
+    // We can reuse the loop above, but let's separate "Today's Focus" list.
+
+    // We need a list of ALL routines from active goals.
+    // Optimally, we fetch all tasks for goalIds.
+    // For simplified code without 'inArray' import yet (need to check if imported), assuming strict mode:
+
+    let allRoutines: any[] = [];
+
+    // Re-iterate or do it inside the map above. Let's do it inside the map above to save queries if we were fetching per goal.
+    // But actually, unrelated to progress calculation, we just need "Today's Routines".
+
+    for (const goal of activeGoals) {
+        const goalRoutines = await db.select().from(tasks)
+            .where(and(eq(tasks.goalId, goal.id), eq(tasks.type, "ROUTINE")));
+
+        allRoutines = allRoutines.concat(goalRoutines.map(r => ({ ...r, goalTitle: goal.title }))); // Add goal title context
+    }
+
+    // Check completion for today
+    const history = await db.select().from(taskHistory).where(eq(taskHistory.userId, userId));
+    const todayTasks = allRoutines.map(r => {
+        const isCompleted = history.some(h => h.taskId === r.id && h.isCompleted && h.completionDate === todayStr);
+        return {
+            id: r.id,
+            title: r.title,
+            isCompleted,
+            goalTitle: r.goalTitle
+        };
+    });
+
+    return {
+        goals: goalsWithProgress,
+        todayTasks
+    };
+}

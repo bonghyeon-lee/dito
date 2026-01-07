@@ -1,4 +1,5 @@
 import { pgTable, text, timestamp, boolean, uuid, jsonb, bigint, integer, date } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 
 // --- Better-Auth Tables ---
 
@@ -124,3 +125,62 @@ export const chatSessions = pgTable("chat_sessions", {
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// --- Relations ---
+
+export const userRelations = relations(user, ({ one, many }) => ({
+    personas: many(userPersonas),
+    goals: many(goals),
+    taskHistory: many(taskHistory),
+    activityLogs: many(activityLogs),
+    chatSessions: many(chatSessions),
+}));
+
+export const userPersonasRelations = relations(userPersonas, ({ one }) => ({
+    user: one(user, {
+        fields: [userPersonas.userId],
+        references: [user.id],
+    }),
+}));
+
+export const goalsRelations = relations(goals, ({ one, many }) => ({
+    user: one(user, {
+        fields: [goals.userId],
+        references: [user.id],
+    }),
+    userPersona: one(userPersonas, {
+        fields: [goals.userPersonaId],
+        references: [userPersonas.id],
+    }),
+    coachPreset: one(coachPresets, {
+        fields: [goals.coachPresetId],
+        references: [coachPresets.id],
+    }),
+    tasks: many(tasks),
+    activityLogs: many(activityLogs),
+}));
+
+export const coachPresetsRelations = relations(coachPresets, ({ many }) => ({
+    goals: many(goals),
+}));
+
+export const tasksRelations = relations(tasks, ({ one, many }) => ({
+    goal: one(goals, {
+        fields: [tasks.goalId],
+        references: [goals.id],
+    }),
+    history: many(taskHistory),
+    activityLogs: many(activityLogs),
+}));
+
+export const taskHistoryRelations = relations(taskHistory, ({ one }) => ({
+    task: one(tasks, {
+        fields: [taskHistory.taskId],
+        references: [tasks.id],
+    }),
+    user: one(user, {
+        fields: [taskHistory.userId],
+        references: [user.id],
+    }),
+}));
+

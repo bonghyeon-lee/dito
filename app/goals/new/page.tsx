@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Calendar, Zap, ArrowRight, ArrowLeft, Check, User, Target, ChevronRight } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 import { cn } from "@/shared/lib/utils";
+import { createGoal } from "@/features/goals/api/createGoal";
 
 // Mock Coach Presets (Move to DB later)
 const COACH_PRESETS = [
@@ -25,7 +26,8 @@ export default function GoalCreationPage() {
         isGenerating, setGenerating,
         generatedPlan, setPlan, reset
     } = useDeepSearchStore();
-    const { persona } = useUserStore();
+    const { persona, id: userId } = useUserStore();
+    const [isSaving, setIsSaving] = useState(false);
 
     const [step, setStep] = useState(1);
 
@@ -69,10 +71,40 @@ export default function GoalCreationPage() {
         }
     };
 
+
+
+    // ... handleConfirm
     const handleConfirm = async () => {
-        // Mock save logic
-        alert("Goal Created! (Mock)");
-        router.push("/");
+        if (!userId || !generatedPlan || !selectedCoach) return;
+
+        setIsSaving(true);
+        try {
+            const result = await createGoal(
+                userId,
+                {
+                    title: goalTitle,
+                    description: goalDescription,
+                    coachId: selectedCoach
+                },
+                persona,
+                {
+                    milestones: generatedPlan.milestones,
+                    routines: generatedPlan.routines
+                }
+            );
+
+            if (result.success) {
+                reset(); // Reset store
+                router.push("/");
+            } else {
+                throw new Error(result.error);
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Failed to save goal. Please try again.");
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     return (
@@ -285,9 +317,10 @@ export default function GoalCreationPage() {
                                     size="lg"
                                     className="flex-[2] h-16 rounded-xl font-bold text-lg bg-white text-black hover:bg-zinc-200"
                                     onClick={handleConfirm}
+                                    disabled={isSaving}
                                 >
-                                    이대로 시작하기
-                                    <ArrowRight className="ml-2 h-5 w-5" />
+                                    {isSaving ? "저장 중..." : "이대로 시작하기"}
+                                    {!isSaving && <ArrowRight className="ml-2 h-5 w-5" />}
                                 </Button>
                             </div>
                         </motion.div>
