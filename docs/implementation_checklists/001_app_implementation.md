@@ -40,11 +40,11 @@ Based on `docs/002_product_requirements.md`.
 ### Execution Loop (FR-011, FR-012, FR-013)
 - [x] Implement Dashboard (Today's Tasks).
 - [x] Implement Task Completion Logic (Checkbox UI).
-- [ ] Implement Activity Log (Simple record).
+- [x] Implement Activity Log (Simple record).
 
 ## Phase 2: AI Brain (Intelligence)
 ### AI Integration
-- [ ] Setup AI Service Layer (OpenAI API or similar).
+- [x] Setup AI Service Layer (Google Gemini 2.0 Flash).
 - [ ] Implement Prompt Management System (Config/DB).
 
 ### Intelligent Features (FR-005, FR-009, FR-014)

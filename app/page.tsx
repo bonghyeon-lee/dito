@@ -2,6 +2,7 @@
 
 import { useUserStore } from "@/entities/user";
 import { DailyBriefing, GoalList, TodayTasks } from "@/features/dashboard";
+import { ActivityLogFeed } from "@/widgets/activity-log";
 import { UserInitializer } from "@/entities/user/ui/UserInitializer";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Plus } from "lucide-react";
@@ -146,6 +147,8 @@ export default function Home() {
                 <div className="h-full bg-orange-500 w-[60%]" />
               </div>
             </div>
+
+            {id && <ActivityLogFeed userId={id} />}
           </div>
         </section>
       </div>
