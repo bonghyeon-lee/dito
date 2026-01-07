@@ -10,10 +10,13 @@ import { revalidatePath } from "next/cache";
 // Let's check how it's done in other parts of the app if possible.
 // Wait, I saw better-auth in the schema.
 
-export async function completeOnboarding(userId: string) {
+export async function completeOnboarding(userId: string, persona: any) {
     try {
         await db.update(user)
-            .set({ lastOnboardedAt: new Date() })
+            .set({
+                lastOnboardedAt: new Date(),
+                persona: persona
+            })
             .where(eq(user.id, userId));
 
         revalidatePath("/");

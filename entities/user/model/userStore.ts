@@ -9,6 +9,7 @@ interface UserState {
     avatarUrl: string | null;
     lastOnboardedAt: Date | null;
     isAuthenticated: boolean;
+    persona: any | null; // Using any for now, but should ideally use the shared type
 }
 
 interface UserActions {
@@ -26,6 +27,7 @@ export const useUserStore = create<UserState & UserActions>()(
             avatarUrl: null,
             lastOnboardedAt: null,
             isAuthenticated: false,
+            persona: null,
             setUser: (user) => set((state) => ({ ...state, ...user, isAuthenticated: !!user.id })),
             clearUser: () =>
                 set({
@@ -36,6 +38,7 @@ export const useUserStore = create<UserState & UserActions>()(
                     avatarUrl: null,
                     lastOnboardedAt: null,
                     isAuthenticated: false,
+                    persona: null,
                 }),
         }),
         {

@@ -10,26 +10,36 @@ import { completeOnboarding } from "@/features/onboarding/api/completeOnboarding
 
 export default function OnboardingResultPage() {
     const router = useRouter();
-    const { id: userId, setUser } = useUserStore();
+    const { id: userId, setUser, persona } = useUserStore();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleFinish = async () => {
         if (!userId) return;
 
         setIsSubmitting(true);
-        const result = await completeOnboarding(userId);
+        // Pass the persona to save it in DB
+        const result = await completeOnboarding(userId, persona);
 
         if (result.success) {
             const now = new Date();
             setUser({ lastOnboardedAt: now });
-            // Force a hard reload to ensure the session is re-fetched from the server
-            // and the UserInitializer doesn't overwrite with stale data
             window.location.href = "/";
         } else {
             alert("Something went wrong. Please try again.");
             setIsSubmitting(false);
         }
     };
+
+    if (!persona) {
+        return (
+            <main className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6">
+                <div className="animate-pulse text-zinc-500">페르소나 데이터를 불러오는 중...</div>
+                <button onClick={() => router.push('/onboarding/interview')} className="mt-4 text-violet-500 hover:underline">
+                    인터뷰 다시 하기
+                </button>
+            </main>
+        );
+    }
 
     return (
         <main className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6 pb-24 overflow-hidden relative">
@@ -65,40 +75,39 @@ export default function OnboardingResultPage() {
                     <Card className="relative overflow-hidden border-white/10 p-0 bg-zinc-900/40 backdrop-blur-2xl group">
                         {/* Gradient Header */}
                         <div className="h-32 bg-gradient-to-br from-violet-600 to-indigo-700 p-8 flex items-end">
-                            <h2 className="text-3xl font-black italic tracking-tighter text-white">전략적 설계자</h2>
+                            <h2 className="text-3xl font-black italic tracking-tighter text-white">{persona.title}</h2>
                         </div>
 
                         <div className="p-8 space-y-8">
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-1">
                                     <p className="text-xs text-zinc-500 uppercase font-bold tracking-widest">핵심 동기</p>
-                                    <p className="text-zinc-200 font-medium">효율성 & 정확성</p>
+                                    <p className="text-zinc-200 font-medium">{persona.core_motivation}</p>
                                 </div>
                                 <div className="space-y-1">
                                     <p className="text-xs text-zinc-500 uppercase font-bold tracking-widest">성장 방식</p>
-                                    <p className="text-zinc-200 font-medium">체계적인 루틴</p>
+                                    <p className="text-zinc-200 font-medium">{persona.growth_style}</p>
                                 </div>
                             </div>
 
                             <div className="space-y-4">
                                 <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">동적 특성</h3>
                                 <div className="grid gap-3">
-                                    {[
-                                        { icon: Zap, label: "실행력", level: "95%" },
-                                        { icon: Target, label: "결과 지향", level: "88%" },
-                                        { icon: Shield, label: "회복탄력성", level: "72%" },
-                                    ].map((trait, i) => (
-                                        <div key={i} className="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
-                                            <trait.icon className="h-4 w-4 text-violet-400" />
-                                            <span className="text-sm text-zinc-300 flex-1">{trait.label}</span>
-                                            <span className="text-sm font-mono text-zinc-500">{trait.level}</span>
-                                        </div>
-                                    ))}
+                                    {persona.traits.map((trait: any, i: number) => {
+                                        const Icon = trait.icon === "Zap" ? Zap : trait.icon === "Target" ? Target : Shield;
+                                        return (
+                                            <div key={i} className="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                                <Icon className="h-4 w-4 text-violet-400" />
+                                                <span className="text-sm text-zinc-300 flex-1">{trait.label}</span>
+                                                <span className="text-sm font-mono text-zinc-500">{trait.level}</span>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
                             <div className="p-4 rounded-xl bg-violet-500/5 border border-violet-500/10 italic text-sm text-zinc-400 leading-relaxed">
-                                "당신은 빠른 직관과 치밀한 계획 능력을 동시에 가졌습니다. 단순히 시작하는 것을 넘어, 성공을 위해 정교하게 설계하는 타입입니다."
+                                "{persona.description}"
                             </div>
                         </div>
 

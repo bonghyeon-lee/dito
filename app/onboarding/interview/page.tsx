@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChatWindow, type Message } from "@/widgets/chat";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
+import { useUserStore } from "@/entities/user";
 
 const INITIAL_MESSAGE: Message = {
     role: 'assistant',
@@ -87,18 +88,51 @@ export default function OnboardingInterviewPage() {
         await sendMessage({ role: 'user', content: userMessage } as any);
     };
 
-    // Auto-redirect after some turns (e.g., 5 messages total)
+    const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const { setUser } = useUserStore();
+
+    // Auto-redirect after deep interview (approx 3 turns)
     useEffect(() => {
-        if (messages.length >= 6 && !isLoading) {
-            const timer = setTimeout(() => {
+        const analyzeAndRedirect = async () => {
+            if (isAnalyzing) return;
+            setIsAnalyzing(true);
+
+            try {
+                // Call Analysis API
+                const response = await fetch("/api/onboarding/analyze", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ messages }),
+                });
+
+                if (!response.ok) throw new Error("Analysis failed");
+                const persona = await response.json();
+
+                // Save to client store to preview in next page
+                setUser({ persona });
+
                 router.push("/onboarding/result");
-            }, 2000);
-            return () => clearTimeout(timer);
+            } catch (error) {
+                console.error(error);
+                setIsAnalyzing(false);
+                // Fallback or retry? for now just log
+            }
+        };
+
+        if (messages.length >= 6 && !isLoading) {
+            analyzeAndRedirect();
         }
-    }, [messages, isLoading, router]);
+    }, [messages, isLoading, router, setUser, isAnalyzing]);
 
     return (
         <main className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6 pb-24">
+            {isAnalyzing && (
+                <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-violet-500 mb-4" />
+                    <p className="text-zinc-300 animate-pulse">당신의 페르소나를 분석하고 있습니다...</p>
+                    <p className="text-zinc-500 text-sm mt-2">잠시만 기다려주세요 (최대 30초)</p>
+                </div>
+            )}
             <div className="max-w-2xl w-full space-y-8">
                 <div className="space-y-4">
                     <button

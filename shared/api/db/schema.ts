@@ -14,6 +14,7 @@ export const user = pgTable("user", {
     nickname: text("nickname"),
     avatarUrl: text("avatar_url"),
     lastOnboardedAt: timestamp("last_onboarded_at"),
+    persona: jsonb("persona"), // Stores the current active persona analysis result
 });
 
 export const session = pgTable("session", {
