@@ -26,7 +26,7 @@ export default function GoalCreationPage() {
         isGenerating, setGenerating,
         generatedPlan, setPlan, reset
     } = useDeepSearchStore();
-    const { persona, id: userId } = useUserStore();
+    const { activePersona: persona, id: userId } = useUserStore();
     const [isSaving, setIsSaving] = useState(false);
 
     const [step, setStep] = useState(1);

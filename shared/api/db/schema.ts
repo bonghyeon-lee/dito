@@ -15,7 +15,7 @@ export const user = pgTable("user", {
     nickname: text("nickname"),
     avatarUrl: text("avatar_url"),
     lastOnboardedAt: timestamp("last_onboarded_at"),
-    persona: jsonb("persona"), // Stores the current active persona analysis result
+    activePersonaId: bigint("active_persona_id", { mode: "number" }), // Stores the current active persona ID
     xp: integer("xp").notNull().default(0),
     level: integer("level").notNull().default(1),
 });
@@ -61,6 +61,7 @@ export const verification = pgTable("verification", {
 export const userPersonas = pgTable("user_personas", {
     id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     userId: text("user_id").notNull().references(() => user.id),
+    name: text("name"), // Preset name (e.g., 'Work', 'Hobby')
     traits: jsonb("traits").notNull().default({}),
     summary: text("summary"),
     isActive: boolean("is_active").notNull().default(true),

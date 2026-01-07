@@ -1,4 +1,5 @@
 import { EditProfileForm } from "@/features/profile";
+import { PersonaList } from "@/features/profile/ui/PersonaList";
 import { Button } from "@/shared/ui";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -23,6 +24,10 @@ export default function ProfileSettingsPage() {
                 </div>
 
                 <EditProfileForm />
+
+                <div className="w-full max-w-4xl mt-16 pt-16 border-t border-white/5">
+                    <PersonaList />
+                </div>
             </div>
         </main>
     );

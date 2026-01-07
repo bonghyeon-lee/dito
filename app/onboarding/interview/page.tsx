@@ -109,7 +109,8 @@ export default function OnboardingInterviewPage() {
                 const persona = await response.json();
 
                 // Save to client store to preview in next page
-                setUser({ persona });
+                const { setDraftPersona } = useUserStore.getState();
+                setDraftPersona(persona);
 
                 router.push("/onboarding/result");
             } catch (error) {

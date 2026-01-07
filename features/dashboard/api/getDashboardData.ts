@@ -80,7 +80,9 @@ export async function getDashboardData(userId: string) {
     // Optimally, we fetch all tasks for goalIds.
     // For simplified code without 'inArray' import yet (need to check if imported), assuming strict mode:
 
-    let allRoutines: any[] = [];
+    // We need a type that matches what we select + goalTitle
+    type RoutineWithContext = typeof tasks.$inferSelect & { goalTitle: string };
+    let allRoutines: RoutineWithContext[] = [];
 
     // Re-iterate or do it inside the map above. Let's do it inside the map above to save queries if we were fetching per goal.
     // But actually, unrelated to progress calculation, we just need "Today's Routines".
