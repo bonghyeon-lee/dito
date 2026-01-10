@@ -4,13 +4,27 @@ import { useState } from "react";
 import { UserAvatar, useUserStore } from "@/entities/user";
 import { Button, Card } from "@/shared/ui";
 import { updateProfile } from "../api/updateProfile";
-import { User, Mail, UserCircle } from "lucide-react";
+import { User, Mail, UserCircle, LogOut } from "lucide-react";
+import { authClient } from "@/shared/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export function EditProfileForm() {
     const { name, email, nickname, avatarUrl, setUser } = useUserStore();
     const [newNickname, setNewNickname] = useState(nickname || "");
     const [isPending, setIsPending] = useState(false);
     const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        await authClient.signOut({
+            fetchOptions: {
+                onSuccess: () => {
+                    router.push("/");
+                    router.refresh();
+                },
+            },
+        });
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -71,6 +85,18 @@ export function EditProfileForm() {
                 <Button type="submit" className="w-full" disabled={isPending}>
                     {isPending ? "저장 중..." : "변경사항 저장"}
                 </Button>
+
+                <div className="pt-4 border-t border-white/5">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        className="w-full text-zinc-500 hover:text-rose-500 hover:bg-rose-500/10 gap-2"
+                        onClick={handleLogout}
+                    >
+                        <LogOut className="h-4 w-4" />
+                        로그아웃
+                    </Button>
+                </div>
             </form>
         </Card>
     );
