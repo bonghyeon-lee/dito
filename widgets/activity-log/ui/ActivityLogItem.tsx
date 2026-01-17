@@ -10,6 +10,7 @@ interface ActivityLogItemProps {
         sentiment?: string | null;
         goalId?: number; // Added to match inferred type, though strict type coming from DB might differ
         taskId?: number | null;
+        aiFeedback?: { content: string } | null;
     };
 }
 
@@ -54,6 +55,12 @@ export function ActivityLogItem({ activity }: ActivityLogItemProps) {
                         </span>
                     )}
                 </div>
+                {activity.aiFeedback && (
+                    <div className="mt-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-3 text-xs text-indigo-200">
+                        <span className="font-bold text-indigo-400 mr-1">AI Coach:</span>
+                        {activity.aiFeedback.content}
+                    </div>
+                )}
             </div>
         </div>
     );

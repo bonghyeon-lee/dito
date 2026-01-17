@@ -13,6 +13,7 @@ interface Task {
     isCompleted: boolean;
     goalTitle: string;
     goalId: number;
+    type: string;
 }
 
 interface TodayTasksProps {
@@ -54,7 +55,8 @@ export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
         setTasks(prev => prev.map(t => t.id === id ? { ...t, isCompleted: !t.isCompleted } : t));
 
         // Call server action (assuming routines are toggleable here)
-        const isRoutine = true;
+        // Call server action (assuming routines are toggleable here)
+        const isRoutine = task.type === "ROUTINE";
         await toggleTask(id, userId, isRoutine);
 
         if (isCompleting) {

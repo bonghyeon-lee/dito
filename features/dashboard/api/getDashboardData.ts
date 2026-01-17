@@ -24,7 +24,7 @@ export async function getDashboardData(userId: string) {
         orderBy: [desc(goals.createdAt)]
     });
 
-    if (!activeGoals || activeGoals.length === 0) return null;
+
 
     // 2. Get Tasks for ALL Active Goals
     const goalIds = activeGoals.map(g => g.id);
