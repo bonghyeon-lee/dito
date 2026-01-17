@@ -5,6 +5,10 @@ import { RoadmapView } from "@/features/roadmap";
 import { useState } from "react";
 import { toggleTask } from "@/features/dashboard/api/toggleTask";
 import { RecordingModal } from "@/features/recording/ui/RecordingModal";
+import { updateTask } from "@/features/dashboard/api/updateTask";
+import { deleteTask } from "@/features/dashboard/api/deleteTask";
+import { updateGoal } from "@/features/goals/api/updateGoal";
+import { useRouter } from "next/navigation";
 
 interface Props {
     goal: any;
@@ -13,6 +17,8 @@ interface Props {
 }
 
 export function GoalDetailView({ goal, milestones: initialMilestones, userId }: Props) {
+    const router = useRouter(); // For refresh if needed
+
     // Adapt flat milestones to nested UI structure
     // DB Milestone -> UI Item (Phase) -> UI Task (The Milestone)
     const adaptMilestones = (flatMilestones: any[]) => {
@@ -72,11 +78,46 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
         }
     };
 
+    const handleTaskUpdate = async (taskId: number, newTitle: string, newDueDate: string | null) => {
+        // Optimistic Update
+        const newItems = items.map(item => ({
+            ...item,
+            tasks: item.tasks.map(t => t.id === taskId ? { ...t, title: newTitle, dueDate: newDueDate } : t)
+        }));
+        setItems(newItems);
+
+        // Server Action
+        await updateTask(taskId, { title: newTitle, dueDate: newDueDate });
+    };
+
+    const handleTaskDelete = async (taskId: number) => {
+        if (!confirm("정말 이 작업을 삭제하시겠습니까?")) return;
+
+        // Optimistic Update
+        const newItems = items.map(item => ({
+            ...item,
+            tasks: item.tasks.filter(t => t.id !== taskId)
+        }));
+        setItems(newItems);
+
+        // Server Action
+        await deleteTask(taskId);
+    };
+
+    const handleGoalUpdate = async (title: string, description: string) => {
+        // Optimistic update for UI? Goal prop is passed from server, so a refresh is best or local state wrap.
+        // For simplicity, we just call server action and router.refresh() (implied by revalidatePath in action)
+
+        await updateGoal(goal.id, { title, description });
+        router.refresh();
+    };
+
     return (
         <div className="max-w-4xl mx-auto space-y-12">
             <GoalHeader
                 {...goal}
                 personaName={(goal.personaSnapshot as any)?.name || goal.userPersona?.name || "Unknown"}
+                onUpdate={handleGoalUpdate}
             />
 
             <div className="space-y-6">
@@ -84,6 +125,8 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
                 <RoadmapView
                     items={items}
                     onTaskToggle={handleTaskToggle}
+                    onTaskUpdate={handleTaskUpdate}
+                    onTaskDelete={handleTaskDelete}
                 />
             </div>
 

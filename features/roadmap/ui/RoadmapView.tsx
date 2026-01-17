@@ -16,9 +16,11 @@ interface RoadmapProps {
         }[];
     }[];
     onTaskToggle: (id: number) => void;
+    onTaskUpdate?: (id: number, title: string, dueDate: string | null) => void;
+    onTaskDelete?: (id: number) => void;
 }
 
-export function RoadmapView({ items, onTaskToggle }: RoadmapProps) {
+export function RoadmapView({ items, onTaskToggle, onTaskUpdate, onTaskDelete }: RoadmapProps) {
     return (
         <div className="relative space-y-8 py-8">
             {/* Vertical Line */}
@@ -35,6 +37,8 @@ export function RoadmapView({ items, onTaskToggle }: RoadmapProps) {
                         {...milestone}
                         index={index}
                         onTaskToggle={onTaskToggle}
+                        onTaskUpdate={onTaskUpdate}
+                        onTaskDelete={onTaskDelete}
                     />
                 </div>
             ))}

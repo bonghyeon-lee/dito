@@ -6,7 +6,7 @@ import { useDeepSearchStore } from "@/features/goals/model/deepSearchStore";
 import { useUserStore } from "@/entities/user";
 import { Button, Card } from "@/shared/ui";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Calendar, Zap, ArrowRight, ArrowLeft, Check, User, Target, ChevronRight } from "lucide-react";
+import { Sparkles, Calendar, Zap, ArrowRight, ArrowLeft, Check, User, Target, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 import { cn } from "@/shared/lib/utils";
 import { createGoal } from "@/features/goals/api/createGoal";
@@ -295,29 +295,78 @@ export default function GoalCreationPage() {
                                     <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                                         <Target className="h-4 w-4" /> Vision
                                     </h3>
-                                    <p className="text-2xl font-black italic tracking-tighter text-white">
-                                        "{generatedPlan.vision}"
-                                    </p>
+                                    <input
+                                        type="text"
+                                        value={generatedPlan.vision}
+                                        onChange={(e) => setPlan({ ...generatedPlan, vision: e.target.value })}
+                                        className="text-2xl font-black italic tracking-tighter text-white bg-transparent border-b border-transparent focus:border-white/20 outline-none w-full transition-colors"
+                                    />
                                 </section>
 
                                 <div className="h-px bg-white/10" />
 
                                 <section>
-                                    <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                        <Calendar className="h-4 w-4" /> Milestones
-                                    </h3>
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+                                            <Calendar className="h-4 w-4" /> Milestones
+                                        </h3>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-8 text-xs text-violet-400 hover:text-violet-300 pointer-events-auto"
+                                            onClick={() => {
+                                                setPlan({
+                                                    ...generatedPlan,
+                                                    milestones: [
+                                                        ...generatedPlan.milestones,
+                                                        { id: uuidv4(), title: "새로운 마일스톤", deadline: "설정 필요" }
+                                                    ]
+                                                });
+                                            }}
+                                        >
+                                            <Plus className="h-3 w-3 mr-1" /> 추가
+                                        </Button>
+                                    </div>
                                     <div className="space-y-3">
                                         {generatedPlan.milestones.map((m, i) => (
-                                            <div key={m.id} className="flex gap-4 items-center bg-zinc-900 border border-white/5 p-4 rounded-xl">
+                                            <div key={m.id} className="flex gap-4 items-center bg-zinc-900 border border-white/5 p-4 rounded-xl group/item">
                                                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center text-sm font-bold">
                                                     {i + 1}
                                                 </div>
-                                                <div className="flex-1">
-                                                    <p className="font-bold text-zinc-200">{m.title}</p>
-                                                    <p className="text-xs text-zinc-500 mt-0.5">{m.deadline}</p>
+                                                <div className="flex-1 space-y-1">
+                                                    <input
+                                                        type="text"
+                                                        value={m.title}
+                                                        onChange={(e) => {
+                                                            const newMilestones = [...generatedPlan.milestones];
+                                                            newMilestones[i] = { ...m, title: e.target.value };
+                                                            setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                        }}
+                                                        className="font-bold text-zinc-200 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors placeholder:text-zinc-600"
+                                                        placeholder="마일스톤 제목"
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        value={m.deadline}
+                                                        onChange={(e) => {
+                                                            const newMilestones = [...generatedPlan.milestones];
+                                                            newMilestones[i] = { ...m, deadline: e.target.value };
+                                                            setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                        }}
+                                                        className="text-xs text-zinc-500 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors"
+                                                        placeholder="기한 (예: 2주차)"
+                                                    />
                                                 </div>
-                                                <Button variant="ghost" size="sm" className="text-zinc-600 hover:text-red-400">
-                                                    <>{/* Delete Icon placeholder */}</>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="opacity-0 group-hover/item:opacity-100 text-zinc-600 hover:text-red-400 transition-opacity"
+                                                    onClick={() => {
+                                                        const newMilestones = generatedPlan.milestones.filter((_, idx) => idx !== i);
+                                                        setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                    }}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
                                                 </Button>
                                             </div>
                                         ))}
@@ -325,17 +374,66 @@ export default function GoalCreationPage() {
                                 </section>
 
                                 <section>
-                                    <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                        <Zap className="h-4 w-4" /> Routines
-                                    </h3>
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+                                            <Zap className="h-4 w-4" /> Routines
+                                        </h3>
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-8 text-xs text-emerald-400 hover:text-emerald-300"
+                                            onClick={() => {
+                                                setPlan({
+                                                    ...generatedPlan,
+                                                    routines: [
+                                                        ...generatedPlan.routines,
+                                                        { id: uuidv4(), title: "새로운 루틴", frequency: "매일" }
+                                                    ]
+                                                });
+                                            }}
+                                        >
+                                            <Plus className="h-3 w-3 mr-1" /> 추가
+                                        </Button>
+                                    </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                        {generatedPlan.routines.map((r) => (
-                                            <div key={r.id} className="flex gap-4 items-center bg-zinc-900/50 border border-white/5 p-4 rounded-xl">
+                                        {generatedPlan.routines.map((r, i) => (
+                                            <div key={r.id} className="flex gap-4 items-center bg-zinc-900/50 border border-white/5 p-4 rounded-xl group/item">
                                                 <div className="w-1.5 h-8 bg-emerald-500 rounded-full" />
-                                                <div>
-                                                    <p className="font-medium text-zinc-200">{r.title}</p>
-                                                    <p className="text-xs text-emerald-400/80 mt-0.5">{r.frequency}</p>
+                                                <div className="flex-1 space-y-1">
+                                                    <input
+                                                        type="text"
+                                                        value={r.title}
+                                                        onChange={(e) => {
+                                                            const newRoutines = [...generatedPlan.routines];
+                                                            newRoutines[i] = { ...r, title: e.target.value };
+                                                            setPlan({ ...generatedPlan, routines: newRoutines });
+                                                        }}
+                                                        className="font-medium text-zinc-200 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors placeholder:text-zinc-600"
+                                                        placeholder="루틴 제목"
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        value={r.frequency}
+                                                        onChange={(e) => {
+                                                            const newRoutines = [...generatedPlan.routines];
+                                                            newRoutines[i] = { ...r, frequency: e.target.value };
+                                                            setPlan({ ...generatedPlan, routines: newRoutines });
+                                                        }}
+                                                        className="text-xs text-emerald-400/80 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors"
+                                                        placeholder="빈도"
+                                                    />
                                                 </div>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="opacity-0 group-hover/item:opacity-100 text-zinc-600 hover:text-red-400 transition-opacity p-0 h-8 w-8"
+                                                    onClick={() => {
+                                                        const newRoutines = generatedPlan.routines.filter((_, idx) => idx !== i);
+                                                        setPlan({ ...generatedPlan, routines: newRoutines });
+                                                    }}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
                                             </div>
                                         ))}
                                     </div>

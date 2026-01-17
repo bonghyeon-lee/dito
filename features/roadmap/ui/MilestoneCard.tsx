@@ -16,9 +16,11 @@ interface MilestoneCardProps {
     tasks: Task[];
     index: number;
     onTaskToggle: (id: number) => void;
+    onTaskUpdate?: (id: number, title: string, dueDate: string | null) => void;
+    onTaskDelete?: (id: number) => void;
 }
 
-export function MilestoneCard({ title, isCompleted, isLocked, tasks, index, onTaskToggle }: MilestoneCardProps) {
+export function MilestoneCard({ title, isCompleted, isLocked, tasks, index, onTaskToggle, onTaskUpdate, onTaskDelete }: MilestoneCardProps) {
     const completedTasks = tasks.filter(t => t.isCompleted).length;
     const progress = Math.round((completedTasks / tasks.length) * 100) || 0;
 
@@ -71,6 +73,8 @@ export function MilestoneCard({ title, isCompleted, isLocked, tasks, index, onTa
                                 key={task.id}
                                 {...task}
                                 onToggle={(id) => onTaskToggle(id)}
+                                onUpdate={onTaskUpdate}
+                                onDelete={onTaskDelete}
                             />
                         ))}
                     </div>
