@@ -7,6 +7,7 @@ import { UserInitializer } from "@/entities/user/ui/UserInitializer";
 import { OnboardingGuard } from "@/features/onboarding/ui/OnboardingGuard";
 import { DailyBriefing, GoalList, TodayTasks } from "@/features/dashboard";
 import { ActivityLogFeed } from "@/widgets/activity-log";
+import { RoutineHeatmap } from "@/widgets/routine-heatmap";
 
 export default async function Home() {
   const session = await getSession();
@@ -124,6 +125,16 @@ export default async function Home() {
           <GoalList goals={goals} />
         </section>
 
+        {/* Routine Heatmap - Moved to Main Width */}
+        <section>
+          <div className="p-6 rounded-3xl bg-zinc-900/30 border border-white/5 space-y-4">
+            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+              <Sparkles className="h-3 w-3 text-emerald-500" /> Routine Consistency
+            </h3>
+            <RoutineHeatmap data={gamification.heatmap} className="w-full" />
+          </div>
+        </section>
+
         {/* Today's Tasks & Side Widgets */}
         <section className="grid md:grid-cols-3 gap-8">
           <div className="md:col-span-2">
@@ -144,6 +155,8 @@ export default async function Home() {
                 <div className="h-full bg-violet-500 transition-all duration-500" style={{ width: `${gamification.xp % 100}%` }} />
               </div>
             </div>
+
+
 
             {/* Streak Widget */}
             <div className="p-6 rounded-3xl bg-zinc-900/30 border border-white/5 space-y-4">

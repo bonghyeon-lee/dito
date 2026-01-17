@@ -73,7 +73,7 @@ export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
         <div className="space-y-6">
             <div className="flex items-center gap-2 px-1">
                 <CalendarCheck className="h-4 w-4 text-emerald-500" />
-                <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest">Today's Focus</h3>
+                <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest">Today&apos;s Focus</h3>
             </div>
 
             <motion.div

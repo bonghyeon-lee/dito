@@ -1,5 +1,4 @@
-import { ActivityLogData } from "@/shared/api/activity-logs";
-import { cn } from "@/shared/lib/utils";
+
 import { CheckCircle2, Trophy, User, FileText, Calendar } from "lucide-react";
 
 interface ActivityLogItemProps {

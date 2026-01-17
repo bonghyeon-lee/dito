@@ -42,7 +42,7 @@ export function DailyBriefing({ userName, quote, summary }: DailyBriefingProps) 
                     <div className="flex gap-4 p-4 rounded-2xl bg-white/5 border border-white/5">
                         <Quote className="h-5 w-5 text-zinc-600 shrink-0" />
                         <div className="space-y-1">
-                            <p className="text-sm font-medium italic text-zinc-300">"{quote.text}"</p>
+                            <p className="text-sm font-medium italic text-zinc-300">&quot;{quote.text}&quot;</p>
                             <p className="text-xs text-zinc-500 font-bold uppercase tracking-wider">- {quote.author}</p>
                         </div>
                     </div>

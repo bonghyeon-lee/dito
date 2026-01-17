@@ -21,11 +21,7 @@ export function ActivityLogFeed({ userId, limit = 10, className, initialLogs = [
     useEffect(() => {
         // Only fetch if no initial logs provided (e.g. client-side mounting without server data)
         // Or we could fetch to update? For now, assume revalidatePath handles updates via page reload.
-        if (initialLogs.length > 0) {
-            setLogs(initialLogs);
-            setIsLoading(false);
-            return;
-        }
+
 
         const fetchLogs = async () => {
             setIsLoading(true);

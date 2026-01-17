@@ -66,7 +66,7 @@ export function RecordingModal({ isOpen, onClose, goalId, taskId, taskTitle, onS
                     </DialogHeader>
                     <div className="py-6 space-y-4">
                         <div className="bg-violet-950/50 p-4 rounded-xl border border-violet-500/30 text-violet-200 font-medium leading-relaxed shadow-inner shadow-violet-500/10">
-                            "{feedback}"
+                            &quot;{feedback}&quot;
                         </div>
                         <div className="flex justify-center">
                             <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-medium border border-emerald-500/20">

@@ -1,8 +1,8 @@
 "use server";
 
 import { db } from "@/shared/api/db";
-import { dailyBriefings, goals, tasks, taskHistory, userPersonas, user } from "@/shared/api/db/schema";
-import { and, desc, eq, gt, gte, lte } from "drizzle-orm";
+import { dailyBriefings, goals, taskHistory, userPersonas, user, activityLogs } from "@/shared/api/db/schema";
+import { and, eq, gte } from "drizzle-orm";
 import { google } from "@ai-sdk/google";
 import { generateObject } from "ai";
 import { z } from "zod";
@@ -26,7 +26,7 @@ export async function generateDailyBriefing(userId: string) {
     }
 
     // 2. Fetch Context Data
-    const [userData, activeGoal, yesterdayHistory] = await Promise.all([
+    const [userData, activeGoal, yesterdayHistory, yesterdayLogs] = await Promise.all([
         db.query.user.findFirst({
             where: eq(user.id, userId),
             with: { personas: { where: eq(userPersonas.isActive, true) } }
@@ -41,6 +41,13 @@ export async function generateDailyBriefing(userId: string) {
                 eq(taskHistory.isCompleted, true),
                 gte(taskHistory.completionDate, new Date(Date.now() - 86400000).toISOString())
             )
+        ),
+        // Fetch activity logs from the last 24 hours
+        db.select().from(activityLogs).where(
+            and(
+                eq(activityLogs.userId, userId),
+                gte(activityLogs.createdAt, new Date(Date.now() - 86400000))
+            )
         )
     ]);
 
@@ -48,13 +55,18 @@ export async function generateDailyBriefing(userId: string) {
     const persona = userData?.personas?.[0]?.traits || {};
     const goalTitle = activeGoal?.title || "finding a new goal";
 
+    const logsSummary = yesterdayLogs.map(l => `- ${l.content} (Sentiment: ${l.sentiment || 'N/A'})`).join('\n');
+    const recentAchievements = `Completed ${yesterdayHistory.length} tasks recently.`;
+
     // 3. Generate with AI
     const systemPrompt = `
     You are the user's AI Life Coach.
     User Name: ${nickname}
     User Persona Traits: ${JSON.stringify(persona)}
     Current Goal: ${goalTitle}
-    Recent Achievements: Completed ${yesterdayHistory.length} tasks recently.
+    Recent Achievements: ${recentAchievements}
+    Recent Logs (User's Reflections):
+    ${logsSummary}
     
     Mission: Write a short, personalized daily briefing for the user.
     - Tone: Matches the user's persona (if known) or generally encouraging, professional yet warm.

@@ -1,13 +1,14 @@
 "use server";
 
 import { db } from "@/shared/api/db";
-import { goals, tasks, taskHistory, coachPresets, userPersonas } from "@/shared/api/db/schema";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { goals, tasks, taskHistory } from "@/shared/api/db/schema";
+import { eq, and, desc } from "drizzle-orm";
 import { user } from "@/shared/api/db/schema";
 
 import { generateDailyBriefing } from "@/features/dashboard/api/generateDailyBriefing";
 import { getStreak } from "@/features/gamification/api/getStreak";
 import { getRecentActivities } from "@/shared/api/activity-logs";
+import { getHeatmapData } from "@/features/gamification/api/getHeatmapData";
 
 export async function getDashboardData(userId: string) {
     if (!userId) return null;
@@ -27,7 +28,7 @@ export async function getDashboardData(userId: string) {
 
 
     // 2. Get Tasks for ALL Active Goals
-    const goalIds = activeGoals.map(g => g.id);
+
 
     // Using simple loop or Promise.all for now, or "inArray" query if preferred
     // For MVP, let's fetch all tasks where goalId in goalIds
@@ -104,7 +105,8 @@ export async function getDashboardData(userId: string) {
             title: r.title,
             isCompleted,
             goalTitle: r.goalTitle,
-            goalId: r.goalId
+            goalId: r.goalId,
+            type: r.type
         };
     });
 
@@ -120,6 +122,9 @@ export async function getDashboardData(userId: string) {
     // 6. Recent Logs
     const recentLogs = await getRecentActivities(userId, 10);
 
+    // 7. Routine Heatmap
+    const heatmap = await getHeatmapData(userId);
+
     return {
         goals: goalsWithProgress,
         todayTasks,
@@ -127,7 +132,8 @@ export async function getDashboardData(userId: string) {
         gamification: {
             streak,
             xp: userData?.xp || 0,
-            level: userData?.level || 1
+            level: userData?.level || 1,
+            heatmap
         },
         activityLogs: recentLogs.success ? recentLogs.data : []
     };
