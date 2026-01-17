@@ -88,6 +88,7 @@ export const goals = pgTable("goals", {
     startDate: date("start_date").notNull().defaultNow(),
     endDate: date("end_date"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
+    noteContent: text("note_content"), // Markdown content for goal notes
 });
 
 export const tasks = pgTable("tasks", {

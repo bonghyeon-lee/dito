@@ -2,7 +2,7 @@
 
 import { GoalHeader } from "@/entities/goal";
 import { RoadmapView } from "@/features/roadmap";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toggleTask } from "@/features/dashboard/api/toggleTask";
 import { RecordingModal } from "@/features/recording/ui/RecordingModal";
 import { updateTask } from "@/features/dashboard/api/updateTask";
@@ -10,6 +10,7 @@ import { deleteTask } from "@/features/dashboard/api/deleteTask";
 import { updateGoal } from "@/features/goals/api/updateGoal";
 import { deleteGoal } from "@/features/goals/api/deleteGoal";
 import { useRouter } from "next/navigation";
+import ReactMarkdown from "react-markdown";
 
 interface Props {
     goal: any;
@@ -56,6 +57,30 @@ export function GoalDetailView({ goal, milestones: initialMilestones, routines: 
         taskId: number;
         taskTitle: string;
     }>({ isOpen: false, taskId: 0, taskTitle: "" });
+
+    const [noteContent, setNoteContent] = useState((goal as any).noteContent || "");
+    const [isSavingNote, setIsSavingNote] = useState(false);
+    const [isEditing, setIsEditing] = useState(!noteContent); // Default to edit if empty
+
+    // Sync local state when server content updates (e.g. after AI generation)
+    useEffect(() => {
+        if ((goal as any).noteContent !== undefined) {
+            setNoteContent((goal as any).noteContent);
+        }
+    }, [(goal as any).noteContent]);
+
+
+    const handleNoteBlur = async () => {
+        setIsSavingNote(true);
+        try {
+            await updateGoal(goal.id, { noteContent });
+            router.refresh();
+        } catch (e) {
+            console.error("Failed to save note", e);
+        } finally {
+            setIsSavingNote(false);
+        }
+    };
 
     const handleTaskToggle = async (taskId: number) => {
         // Find task details
@@ -195,6 +220,54 @@ export function GoalDetailView({ goal, milestones: initialMilestones, routines: 
                     />
                 </div>
             )}
+
+            {/* Goal Guide / Manual Section */}
+            <div className="space-y-4">
+                <div className="flex items-center justify-between px-4 md:px-0">
+                    <h2 className="text-2xl font-bold flex items-center gap-2">
+                        <span className="text-blue-400">📘</span> Goal Manual
+                    </h2>
+                    <div className="flex items-center gap-3">
+                        {isSavingNote && <span className="text-xs text-zinc-500 animate-pulse">Saving...</span>}
+
+                        <div className="bg-zinc-800 p-1 rounded-lg flex text-xs font-medium">
+                            <button
+                                onClick={() => setIsEditing(true)}
+                                className={`px-3 py-1.5 rounded-md transition-all ${isEditing ? "bg-zinc-600 text-white shadow-sm" : "text-zinc-400 hover:text-white"}`}
+                            >
+                                Write
+                            </button>
+                            <button
+                                onClick={() => setIsEditing(false)}
+                                className={`px-3 py-1.5 rounded-md transition-all ${!isEditing ? "bg-blue-600 text-white shadow-sm" : "text-zinc-400 hover:text-white"}`}
+                            >
+                                Preview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-zinc-900/50 rounded-2xl border border-white/5 p-4 md:p-6 transition-colors focus-within:border-blue-500/30 min-h-[400px]">
+                    {isEditing ? (
+                        <>
+                            <textarea
+                                className="w-full h-[400px] bg-transparent text-zinc-300 resize-none focus:outline-none font-mono text-sm leading-relaxed"
+                                placeholder="# Goal Guide\n\nThis document will evolve as you complete milestones."
+                                value={noteContent}
+                                onChange={(e) => setNoteContent(e.target.value)}
+                                onBlur={handleNoteBlur}
+                            />
+                            <p className="text-right text-xs text-zinc-600 mt-2">Supports Markdown. Auto-saves on blur.</p>
+                        </>
+                    ) : (
+                        <div className="prose prose-invert prose-blue max-w-none prose-p:leading-relaxed prose-li:marker:text-zinc-500">
+                            {/* Dynamic Import or standard import if server/client split allow */}
+                            {/* Since this is client component, standard import works if installed */}
+                            <ReactMarkdown>{noteContent || "*No content yet. Click Write to start!*"}</ReactMarkdown>
+                        </div>
+                    )}
+                </div>
+            </div>
 
 
             <RecordingModal

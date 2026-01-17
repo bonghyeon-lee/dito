@@ -9,6 +9,7 @@ interface UpdateGoalData {
     title?: string;
     description?: string;
     endDate?: string | null;
+    noteContent?: string;
 }
 
 export async function updateGoal(goalId: number, data: UpdateGoalData) {
