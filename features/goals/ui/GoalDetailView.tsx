@@ -4,6 +4,7 @@ import { GoalHeader } from "@/entities/goal";
 import { RoadmapView } from "@/features/roadmap";
 import { useState } from "react";
 import { toggleTask } from "@/features/dashboard/api/toggleTask";
+import { RecordingModal } from "@/features/recording/ui/RecordingModal";
 
 interface Props {
     goal: any;
@@ -32,20 +33,43 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
     };
 
     const [items, setItems] = useState(adaptMilestones(initialMilestones));
+    const [recordingModalState, setRecordingModalState] = useState<{
+        isOpen: boolean;
+        taskId: number;
+        taskTitle: string;
+    }>({ isOpen: false, taskId: 0, taskTitle: "" });
 
     const handleTaskToggle = async (taskId: number) => {
-        // Optimistic Update
-        setItems(prev => prev.map(item => ({
+        // Find task details
+        let taskTitle = "";
+        let isCompleting = false;
+
+        const newItems = items.map(item => ({
             ...item,
-            tasks: item.tasks.map(t =>
-                t.id === taskId ? { ...t, isCompleted: !t.isCompleted } : t
-            ),
-            // Update parent completeness if needed, though simpler verification is just task toggle
-            isCompleted: item.tasks.some(t => t.id === taskId && !t.isCompleted) // simplistic logic, assumes single task
-        })));
+            tasks: item.tasks.map(t => {
+                if (t.id === taskId) {
+                    isCompleting = !t.isCompleted; // If it was false, it becomes true (completing)
+                    taskTitle = t.title;
+                    return { ...t, isCompleted: !t.isCompleted };
+                }
+                return t;
+            }),
+            isCompleted: item.tasks.some(t => t.id === taskId && !t.isCompleted) // This logic was simplified in original, keeping it consistent
+        }));
+
+        setItems(newItems);
 
         // Server Action
         await toggleTask(taskId, userId, false);
+
+        // If completing, show celebration/recording modal
+        if (isCompleting) {
+            setRecordingModalState({
+                isOpen: true,
+                taskId,
+                taskTitle
+            });
+        }
     };
 
     return (
@@ -62,6 +86,14 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
                     onTaskToggle={handleTaskToggle}
                 />
             </div>
+
+            <RecordingModal
+                isOpen={recordingModalState.isOpen}
+                onClose={() => setRecordingModalState(prev => ({ ...prev, isOpen: false }))}
+                goalId={goal.id}
+                taskId={recordingModalState.taskId}
+                taskTitle={recordingModalState.taskTitle}
+            />
         </div>
     );
 }

@@ -5,12 +5,14 @@ import { CalendarCheck } from "lucide-react";
 import { useState } from "react";
 import { toggleTask } from "../api/toggleTask";
 import { motion } from "framer-motion";
+import { RecordingModal } from "@/features/recording/ui/RecordingModal";
 
 interface Task {
     id: number;
     title: string;
     isCompleted: boolean;
     goalTitle: string;
+    goalId: number;
 }
 
 interface TodayTasksProps {
@@ -35,14 +37,34 @@ const item = {
 
 export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
     const [tasks, setTasks] = useState(initialTasks);
+    const [recordingModalState, setRecordingModalState] = useState<{
+        isOpen: boolean;
+        taskId: number;
+        taskTitle: string;
+        goalId: number;
+    }>({ isOpen: false, taskId: 0, taskTitle: "", goalId: 0 });
 
     const handleToggle = async (id: number) => {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+
+        const isCompleting = !task.isCompleted;
+
         // Optimistic update
         setTasks(prev => prev.map(t => t.id === id ? { ...t, isCompleted: !t.isCompleted } : t));
 
         // Call server action (assuming routines are toggleable here)
         const isRoutine = true;
         await toggleTask(id, userId, isRoutine);
+
+        if (isCompleting) {
+            setRecordingModalState({
+                isOpen: true,
+                taskId: id,
+                taskTitle: task.title,
+                goalId: task.goalId
+            });
+        }
     };
 
     return (
@@ -76,6 +98,14 @@ export function TodayTasks({ tasks: initialTasks, userId }: TodayTasksProps) {
                     </motion.div>
                 )}
             </motion.div>
+
+            <RecordingModal
+                isOpen={recordingModalState.isOpen}
+                onClose={() => setRecordingModalState(prev => ({ ...prev, isOpen: false }))}
+                goalId={recordingModalState.goalId}
+                taskId={recordingModalState.taskId}
+                taskTitle={recordingModalState.taskTitle}
+            />
         </div>
     );
 }

@@ -7,6 +7,7 @@ import { user } from "@/shared/api/db/schema";
 
 import { generateDailyBriefing } from "@/features/dashboard/api/generateDailyBriefing";
 import { getStreak } from "@/features/gamification/api/getStreak";
+import { getRecentActivities } from "@/shared/api/activity-logs";
 
 export async function getDashboardData(userId: string) {
     if (!userId) return null;
@@ -102,7 +103,8 @@ export async function getDashboardData(userId: string) {
             id: r.id,
             title: r.title,
             isCompleted,
-            goalTitle: r.goalTitle
+            goalTitle: r.goalTitle,
+            goalId: r.goalId
         };
     });
 
@@ -115,6 +117,9 @@ export async function getDashboardData(userId: string) {
         where: eq(user.id, userId)
     });
 
+    // 6. Recent Logs
+    const recentLogs = await getRecentActivities(userId, 10);
+
     return {
         goals: goalsWithProgress,
         todayTasks,
@@ -123,6 +128,7 @@ export async function getDashboardData(userId: string) {
             streak,
             xp: userData?.xp || 0,
             level: userData?.level || 1
-        }
+        },
+        activityLogs: recentLogs.success ? recentLogs.data : []
     };
 }

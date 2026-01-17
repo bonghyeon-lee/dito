@@ -161,7 +161,7 @@ export default async function Home() {
               </div>
             </div>
 
-            <ActivityLogFeed userId={session.user.id} />
+            <ActivityLogFeed userId={session.user.id} initialLogs={dashboardData.activityLogs} />
           </div>
         </section>
       </div>

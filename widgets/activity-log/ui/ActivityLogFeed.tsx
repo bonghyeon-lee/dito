@@ -10,14 +10,23 @@ interface ActivityLogFeedProps {
     userId: string;
     limit?: number;
     className?: string;
+    initialLogs?: any[];
 }
 
-export function ActivityLogFeed({ userId, limit = 10, className }: ActivityLogFeedProps) {
-    const [logs, setLogs] = useState<any[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+export function ActivityLogFeed({ userId, limit = 10, className, initialLogs = [] }: ActivityLogFeedProps) {
+    const [logs, setLogs] = useState<any[]>(initialLogs);
+    const [isLoading, setIsLoading] = useState(initialLogs.length === 0);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
+        // Only fetch if no initial logs provided (e.g. client-side mounting without server data)
+        // Or we could fetch to update? For now, assume revalidatePath handles updates via page reload.
+        if (initialLogs.length > 0) {
+            setLogs(initialLogs);
+            setIsLoading(false);
+            return;
+        }
+
         const fetchLogs = async () => {
             setIsLoading(true);
             const result = await getRecentActivities(userId, limit);
@@ -32,7 +41,7 @@ export function ActivityLogFeed({ userId, limit = 10, className }: ActivityLogFe
         if (userId) {
             fetchLogs();
         }
-    }, [userId, limit]);
+    }, [userId, limit, initialLogs]); // Added initialLogs dependency to update when props change
 
     return (
         <Card className={className}>

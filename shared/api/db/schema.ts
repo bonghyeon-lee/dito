@@ -109,6 +109,7 @@ export const taskHistory = pgTable("task_history", {
     createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+
 export const activityLogs = pgTable("activity_logs", {
     id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     userId: text("user_id").notNull().references(() => user.id),
@@ -117,6 +118,16 @@ export const activityLogs = pgTable("activity_logs", {
     content: text("content"),
     imageUrl: text("image_url"),
     sentiment: text("sentiment"),
+    durationMinutes: integer("duration_minutes"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const aiFeedback = pgTable("ai_feedback", {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    activityLogId: bigint("activity_log_id", { mode: "number" }).notNull().references(() => activityLogs.id),
+    goalId: bigint("goal_id", { mode: "number" }).notNull().references(() => goals.id),
+    coachId: text("coach_id").notNull(), // Stores the coach preset ID at the time of feedback
+    content: text("content").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -194,6 +205,32 @@ export const taskHistoryRelations = relations(taskHistory, ({ one }) => ({
     user: one(user, {
         fields: [taskHistory.userId],
         references: [user.id],
+    }),
+}));
+
+export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
+    user: one(user, {
+        fields: [activityLogs.userId],
+        references: [user.id],
+    }),
+    goal: one(goals, {
+        fields: [activityLogs.goalId],
+        references: [goals.id],
+    }),
+    task: one(tasks, {
+        fields: [activityLogs.taskId],
+        references: [tasks.id],
+    }),
+    aiFeedback: one(aiFeedback, {
+        fields: [activityLogs.id],
+        references: [aiFeedback.activityLogId],
+    }),
+}));
+
+export const aiFeedbackRelations = relations(aiFeedback, ({ one }) => ({
+    activityLog: one(activityLogs, {
+        fields: [aiFeedback.activityLogId],
+        references: [activityLogs.id],
     }),
 }));
 
