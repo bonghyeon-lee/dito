@@ -4,6 +4,7 @@ export interface Milestone {
     id: string; // Temporary UUID for UI key
     title: string;
     deadline: string;
+    tasks: { id: string; title: string }[];
 }
 
 export interface Routine {

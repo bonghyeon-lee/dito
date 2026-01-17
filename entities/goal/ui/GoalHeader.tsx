@@ -1,4 +1,4 @@
-import { ArrowLeft, Calendar, Trophy, Pencil, X, Check } from "lucide-react";
+import { ArrowLeft, Calendar, Trophy, Pencil, X, Check, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/shared/lib/utils";
 import { useState } from "react";
@@ -11,9 +11,10 @@ interface GoalHeaderProps {
     daysLeft: number;
     progress: number;
     onUpdate?: (title: string, description: string) => void;
+    onDelete?: () => void;
 }
 
-export function GoalHeader({ title, description, coachName, personaName, daysLeft, progress, onUpdate }: GoalHeaderProps) {
+export function GoalHeader({ title, description, coachName, personaName, daysLeft, progress, onUpdate, onDelete }: GoalHeaderProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [editTitle, setEditTitle] = useState(title);
     const [editDescription, setEditDescription] = useState(description || "");
@@ -45,12 +46,24 @@ export function GoalHeader({ title, description, coachName, personaName, daysLef
                         </Link>
 
                         {onUpdate && !isEditing && (
-                            <button
-                                onClick={() => setIsEditing(true)}
-                                className="text-zinc-500 hover:text-white transition-colors"
-                            >
-                                <Pencil className="h-4 w-4" />
-                            </button>
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => setIsEditing(true)}
+                                    className="p-2 text-zinc-500 hover:text-white transition-colors rounded-lg hover:bg-white/5"
+                                    title="목표 수정"
+                                >
+                                    <Pencil className="h-4 w-4" />
+                                </button>
+                                {onDelete && (
+                                    <button
+                                        onClick={onDelete}
+                                        className="p-2 text-zinc-500 hover:text-red-400 transition-colors rounded-lg hover:bg-white/5"
+                                        title="목표 삭제"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                )}
+                            </div>
                         )}
                     </div>
 

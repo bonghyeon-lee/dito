@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, uuid, jsonb, bigint, integer, date } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, uuid, jsonb, bigint, integer, date, AnyPgColumn } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
 // --- Better-Auth Tables ---
@@ -98,6 +98,7 @@ export const tasks = pgTable("tasks", {
     dueDate: date("due_date"),
     frequency: jsonb("frequency"),
     orderIndex: integer("order_index").notNull().default(0),
+    parentId: bigint("parent_id", { mode: "number" }).references((): AnyPgColumn => tasks.id), // Self-reference for sub-tasks
 });
 
 export const taskHistory = pgTable("task_history", {

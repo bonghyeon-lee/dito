@@ -50,7 +50,27 @@ export async function getGoalDetails(goalId: number, userId: string) {
         };
     });
 
-    const milestones = mappedTasks.filter(t => t.type === "MILESTONE");
+    // Filter hierarchies
+    const milestones = mappedTasks
+        .filter(t => t.type === "MILESTONE")
+        .map(m => {
+            const subTasks = mappedTasks.filter(t => t.parentId === m.id);
+            if (subTasks.length > 0) {
+                return { ...m, tasks: subTasks };
+            } else {
+                // Fallback for legacy data: Treat the milestone itself as its own task
+                // We create a "virtual" subtask that mirrors the milestone
+                return {
+                    ...m,
+                    tasks: [{
+                        ...m,
+                        // Ensure it behaves like a task
+                        parentId: m.id
+                    }]
+                };
+            }
+        });
+
     const routines = mappedTasks.filter(t => t.type === "ROUTINE");
 
     // Calculate Progress

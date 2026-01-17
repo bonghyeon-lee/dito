@@ -8,6 +8,7 @@ import { RecordingModal } from "@/features/recording/ui/RecordingModal";
 import { updateTask } from "@/features/dashboard/api/updateTask";
 import { deleteTask } from "@/features/dashboard/api/deleteTask";
 import { updateGoal } from "@/features/goals/api/updateGoal";
+import { deleteGoal } from "@/features/goals/api/deleteGoal";
 import { useRouter } from "next/navigation";
 
 interface Props {
@@ -21,20 +22,13 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
 
     // Adapt flat milestones to nested UI structure
     // DB Milestone -> UI Item (Phase) -> UI Task (The Milestone)
-    const adaptMilestones = (flatMilestones: any[]) => {
-        return flatMilestones.map((m, index) => ({
-            id: m.id, // Use milestone ID for the container too? Or index? 
-            title: `Phase ${index + 1}: ${m.title}`, // Composite title or just "Phase N"
+    const adaptMilestones = (milestones: any[]) => {
+        return milestones.map((m, index) => ({
+            id: m.id,
+            title: `Phase ${index + 1}: ${m.title}`,
             isCompleted: m.isCompleted,
-            isLocked: false, // Implement lock logic if needed (e.g. previous not completed)
-            tasks: [
-                {
-                    id: m.id,
-                    title: m.title, // The actual actionable item
-                    isCompleted: m.isCompleted,
-                    dueDate: m.dueDate
-                }
-            ]
+            isLocked: false,
+            tasks: (m.tasks && m.tasks.length > 0) ? m.tasks : [] // Use nested tasks if available
         }));
     };
 
@@ -52,7 +46,7 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
 
         const newItems = items.map(item => ({
             ...item,
-            tasks: item.tasks.map(t => {
+            tasks: item.tasks.map((t: any) => {
                 if (t.id === taskId) {
                     isCompleting = !t.isCompleted; // If it was false, it becomes true (completing)
                     taskTitle = t.title;
@@ -60,7 +54,7 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
                 }
                 return t;
             }),
-            isCompleted: item.tasks.some(t => t.id === taskId && !t.isCompleted) // This logic was simplified in original, keeping it consistent
+            isCompleted: item.tasks.some((t: any) => t.id === taskId && !t.isCompleted) // This logic was simplified in original, keeping it consistent
         }));
 
         setItems(newItems);
@@ -82,7 +76,7 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
         // Optimistic Update
         const newItems = items.map(item => ({
             ...item,
-            tasks: item.tasks.map(t => t.id === taskId ? { ...t, title: newTitle, dueDate: newDueDate } : t)
+            tasks: item.tasks.map((t: any) => t.id === taskId ? { ...t, title: newTitle, dueDate: newDueDate } : t)
         }));
         setItems(newItems);
 
@@ -96,7 +90,7 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
         // Optimistic Update
         const newItems = items.map(item => ({
             ...item,
-            tasks: item.tasks.filter(t => t.id !== taskId)
+            tasks: item.tasks.filter((t: any) => t.id !== taskId)
         }));
         setItems(newItems);
 
@@ -112,12 +106,24 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
         router.refresh();
     };
 
+    const handleGoalDelete = async () => {
+        if (!confirm("정말 이 목표를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없으며, 모든 기록과 피드백이 삭제됩니다.")) return;
+
+        const result = await deleteGoal(goal.id, userId);
+        if (result.success) {
+            router.push("/");
+        } else {
+            alert("목표 삭제에 실패했습니다.");
+        }
+    };
+
     return (
         <div className="max-w-4xl mx-auto space-y-12">
             <GoalHeader
                 {...goal}
                 personaName={(goal.personaSnapshot as any)?.name || goal.userPersona?.name || "Unknown"}
                 onUpdate={handleGoalUpdate}
+                onDelete={handleGoalDelete}
             />
 
             <div className="space-y-6">

@@ -60,7 +60,11 @@ export default function GoalCreationPage() {
             // Add UUIDs for UI handling
             const planWithIds = {
                 ...rawPlan,
-                milestones: rawPlan.milestones.map((m: any) => ({ ...m, id: uuidv4() })),
+                milestones: rawPlan.milestones.map((m: any) => ({
+                    ...m,
+                    id: uuidv4(),
+                    tasks: m.tasks?.map((t: any) => ({ ...t, id: uuidv4() })) || []
+                })),
                 routines: rawPlan.routines.map((r: any) => ({ ...r, id: uuidv4() })),
             };
 
@@ -319,7 +323,7 @@ export default function GoalCreationPage() {
                                                     ...generatedPlan,
                                                     milestones: [
                                                         ...generatedPlan.milestones,
-                                                        { id: uuidv4(), title: "새로운 마일스톤", deadline: "설정 필요" }
+                                                        { id: uuidv4(), title: "새로운 마일스톤", deadline: "설정 필요", tasks: [] }
                                                     ]
                                                 });
                                             }}
@@ -329,45 +333,94 @@ export default function GoalCreationPage() {
                                     </div>
                                     <div className="space-y-3">
                                         {generatedPlan.milestones.map((m, i) => (
-                                            <div key={m.id} className="flex gap-4 items-center bg-zinc-900 border border-white/5 p-4 rounded-xl group/item">
-                                                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center text-sm font-bold">
-                                                    {i + 1}
-                                                </div>
-                                                <div className="flex-1 space-y-1">
-                                                    <input
-                                                        type="text"
-                                                        value={m.title}
-                                                        onChange={(e) => {
-                                                            const newMilestones = [...generatedPlan.milestones];
-                                                            newMilestones[i] = { ...m, title: e.target.value };
+                                            <div key={m.id} className="bg-zinc-900 border border-white/5 p-4 rounded-xl group/item space-y-4">
+                                                <div className="flex gap-4 items-start">
+                                                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 flex items-center justify-center text-sm font-bold mt-1">
+                                                        {i + 1}
+                                                    </div>
+                                                    <div className="flex-1 space-y-3">
+                                                        <div className="space-y-1">
+                                                            <input
+                                                                type="text"
+                                                                value={m.title}
+                                                                onChange={(e) => {
+                                                                    const newMilestones = [...generatedPlan.milestones];
+                                                                    newMilestones[i] = { ...m, title: e.target.value };
+                                                                    setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                                }}
+                                                                className="font-bold text-zinc-200 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors placeholder:text-zinc-600"
+                                                                placeholder="마일스톤 제목"
+                                                            />
+                                                            <input
+                                                                type="text"
+                                                                value={m.deadline}
+                                                                onChange={(e) => {
+                                                                    const newMilestones = [...generatedPlan.milestones];
+                                                                    newMilestones[i] = { ...m, deadline: e.target.value };
+                                                                    setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                                }}
+                                                                className="text-xs text-zinc-500 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors"
+                                                                placeholder="기한 (예: 2주차)"
+                                                            />
+                                                        </div>
+
+                                                        {/* Sub-tasks */}
+                                                        <div className="space-y-2 pl-4 border-l border-zinc-800">
+                                                            {m.tasks?.map((task, tIndex) => (
+                                                                <div key={task.id} className="flex items-center gap-2 group/subitem">
+                                                                    <div className="w-1.5 h-1.5 rounded-full bg-zinc-700" />
+                                                                    <input
+                                                                        type="text"
+                                                                        value={task.title}
+                                                                        onChange={(e) => {
+                                                                            const newMilestones = [...generatedPlan.milestones];
+                                                                            const newTasks = [...m.tasks];
+                                                                            newTasks[tIndex] = { ...task, title: e.target.value };
+                                                                            newMilestones[i] = { ...m, tasks: newTasks };
+                                                                            setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                                        }}
+                                                                        className="flex-1 text-sm text-zinc-400 bg-transparent outline-none border-b border-transparent focus:border-zinc-700 transition-colors"
+                                                                        placeholder="세부 할 일"
+                                                                    />
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            const newMilestones = [...generatedPlan.milestones];
+                                                                            const newTasks = m.tasks.filter((_, idx) => idx !== tIndex);
+                                                                            newMilestones[i] = { ...m, tasks: newTasks };
+                                                                            setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                                        }}
+                                                                        className="opacity-0 group-hover/subitem:opacity-100 text-zinc-600 hover:text-red-400 p-1"
+                                                                    >
+                                                                        <Trash2 className="h-3 w-3" />
+                                                                    </button>
+                                                                </div>
+                                                            ))}
+                                                            <button
+                                                                onClick={() => {
+                                                                    const newMilestones = [...generatedPlan.milestones];
+                                                                    const newTasks = [...(m.tasks || []), { id: uuidv4(), title: "" }];
+                                                                    newMilestones[i] = { ...m, tasks: newTasks };
+                                                                    setPlan({ ...generatedPlan, milestones: newMilestones });
+                                                                }}
+                                                                className="flex items-center gap-1 text-xs text-zinc-600 hover:text-violet-400 mt-2 px-2 py-1 rounded hover:bg-white/5 transition-colors"
+                                                            >
+                                                                <Plus className="h-3 w-3" /> 세부 할 일 추가
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="opacity-0 group-hover/item:opacity-100 text-zinc-600 hover:text-red-400 transition-opacity"
+                                                        onClick={() => {
+                                                            const newMilestones = generatedPlan.milestones.filter((_, idx) => idx !== i);
                                                             setPlan({ ...generatedPlan, milestones: newMilestones });
                                                         }}
-                                                        className="font-bold text-zinc-200 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors placeholder:text-zinc-600"
-                                                        placeholder="마일스톤 제목"
-                                                    />
-                                                    <input
-                                                        type="text"
-                                                        value={m.deadline}
-                                                        onChange={(e) => {
-                                                            const newMilestones = [...generatedPlan.milestones];
-                                                            newMilestones[i] = { ...m, deadline: e.target.value };
-                                                            setPlan({ ...generatedPlan, milestones: newMilestones });
-                                                        }}
-                                                        className="text-xs text-zinc-500 bg-transparent outline-none w-full border-b border-transparent focus:border-zinc-700 transition-colors"
-                                                        placeholder="기한 (예: 2주차)"
-                                                    />
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
                                                 </div>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="opacity-0 group-hover/item:opacity-100 text-zinc-600 hover:text-red-400 transition-opacity"
-                                                    onClick={() => {
-                                                        const newMilestones = generatedPlan.milestones.filter((_, idx) => idx !== i);
-                                                        setPlan({ ...generatedPlan, milestones: newMilestones });
-                                                    }}
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
                                             </div>
                                         ))}
                                     </div>

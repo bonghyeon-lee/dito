@@ -11,8 +11,11 @@ const google = createGoogleGenerativeAI({
 const RoadmapSchema = z.object({
     vision: z.string().describe("Refined, inspiring version of the user's goal (Korean)"),
     milestones: z.array(z.object({
-        title: z.string().describe("Actionable milestone title"),
+        title: z.string().describe("Major milestone title"),
         deadline: z.string().describe("Suggested relative deadline (e.g., '1 week', '1 month')"),
+        tasks: z.array(z.object({
+            title: z.string().describe("Specific actionable step to achieve this milestone"),
+        })).describe("3-5 specific tasks for this milestone"),
     })).describe("3-5 key milestones to achieve the goal"),
     routines: z.array(z.object({
         title: z.string().describe("Daily or weekly recurring habit"),
@@ -37,8 +40,8 @@ export async function POST(req: Request) {
         
         Guidelines:
         1. **Vision**: Rewrite the goal to be more inspiring and specific.
-        2. **Milestones**: Create 3-5 sub-goals that lead to the main goal. They should be progressive.
-        3. **Routines**: actionable small habits that support the goal.
+        2. **Milestones**: Create 3-5 major phases. For each milestone, break it down into 3-5 specific actionable tasks.
+        3. **Routines**: actionable small habits. If it's a repetitive study/workout, define it as a routine.
         4. **Tone**: Adapt your 'coach_comment' strictly to the Coach Style and User Persona.
         5. **Language**: All user-facing text must be in KOREAN.
         `;

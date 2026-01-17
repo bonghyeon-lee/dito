@@ -10,7 +10,7 @@ export async function createGoal(
     goalData: { title: string; description?: string; coachId: string },
     personaData: import("@/shared/model/types").Persona | { traits: import("@/shared/model/types").PersonaTraits, description: string }, // Accept full Persona or partial data
     roadmap: {
-        milestones: { title: string; deadline: string }[],
+        milestones: { title: string; deadline: string; tasks?: { title: string }[] }[],
         routines: { title: string; frequency: string }[]
     }
 ) {
@@ -73,32 +73,58 @@ export async function createGoal(
 
             // 4. Create Tasks (Milestones)
             if (roadmap.milestones.length > 0) {
-                await tx.insert(tasks).values(
-                    roadmap.milestones.map((m, index) => ({
+                // We need to insert milestones one by one to get their IDs for sub-tasks
+                for (let i = 0; i < roadmap.milestones.length; i++) {
+                    const m = roadmap.milestones[i];
+
+                    const [milestoneTask] = await tx.insert(tasks).values({
                         goalId: newGoal.id,
                         title: m.title,
                         type: "MILESTONE",
-                        dueDate: null, // Logic to parse relative deadline is complex, leaving null or string for now? Schema says 'date'.
-                        // Note: The schema 'dueDate' is a 'date' type. 'm.deadline' is a string like "1 week". 
-                        // For MVP, we'll leave dueDate null or we need a helper to parse it. 
-                        // Let's just store it in title or description if schema allowed, but schema is strict.
-                        // We will skip actual date calculation for now to avoid complexity or set NULL.
-                        orderIndex: index
-                    }))
-                );
+                        dueDate: null,
+                        orderIndex: i
+                    }).returning({ id: tasks.id });
+
+                    // Insert Sub-tasks
+                    if (m.tasks && m.tasks.length > 0) {
+                        await tx.insert(tasks).values(
+                            m.tasks.map((t, tIndex) => ({
+                                goalId: newGoal.id,
+                                title: t.title,
+                                type: "TASK",
+                                parentId: milestoneTask.id,
+                                orderIndex: tIndex
+                            }))
+                        );
+                    }
+                }
             }
 
             // 5. Create Tasks (Routines)
             if (roadmap.routines.length > 0) {
-                await tx.insert(tasks).values(
-                    roadmap.routines.map((r, index) => ({
+                for (let i = 0; i < roadmap.routines.length; i++) {
+                    const r = roadmap.routines[i];
+
+                    // Create Parent Routine Task
+                    const [routineTask] = await tx.insert(tasks).values({
                         goalId: newGoal.id,
                         title: r.title,
                         type: "ROUTINE",
-                        frequency: { value: r.frequency }, // Store frequency string in jsonb
-                        orderIndex: index
-                    }))
-                );
+                        frequency: { value: r.frequency },
+                        orderIndex: 100 + i // Offset to appear after milestones
+                    }).returning({ id: tasks.id });
+
+                    // Auto-generate 14 days of sub-tasks (2 weeks)
+                    const subTasks = Array.from({ length: 14 }).map((_, day) => ({
+                        goalId: newGoal.id,
+                        title: `${r.title} (Day ${day + 1})`,
+                        type: "TASK",
+                        parentId: routineTask.id,
+                        orderIndex: day
+                    }));
+
+                    await tx.insert(tasks).values(subTasks);
+                }
             }
         });
 
