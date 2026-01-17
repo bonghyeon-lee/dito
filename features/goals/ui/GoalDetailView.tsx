@@ -14,10 +14,11 @@ import { useRouter } from "next/navigation";
 interface Props {
     goal: any;
     milestones: any[];
+    routines: any[];
     userId: string;
 }
 
-export function GoalDetailView({ goal, milestones: initialMilestones, userId }: Props) {
+export function GoalDetailView({ goal, milestones: initialMilestones, routines: initialRoutines, userId }: Props) {
     const router = useRouter(); // For refresh if needed
 
     // Adapt flat milestones to nested UI structure
@@ -33,6 +34,23 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
     };
 
     const [items, setItems] = useState(adaptMilestones(initialMilestones));
+
+    // Adapt Routines similarly
+    const adaptRoutines = (routines: any[]) => {
+        return routines.map((r) => ({
+            id: r.id,
+            title: (r.frequency as any)?.value || "Daily Routine",
+            isCompleted: r.isCompleted,
+            isLocked: false,
+            tasks: [{
+                id: r.id,
+                title: r.title,
+                isCompleted: r.isCompleted,
+                dueDate: null
+            }]
+        }));
+    };
+    const [routineItems, setRoutineItems] = useState(adaptRoutines(initialRoutines));
     const [recordingModalState, setRecordingModalState] = useState<{
         isOpen: boolean;
         taskId: number;
@@ -43,24 +61,40 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
         // Find task details
         let taskTitle = "";
         let isCompleting = false;
+        let isRoutine = false;
 
+        // Check Milestones
         const newItems = items.map(item => ({
             ...item,
             tasks: item.tasks.map((t: any) => {
                 if (t.id === taskId) {
-                    isCompleting = !t.isCompleted; // If it was false, it becomes true (completing)
+                    isCompleting = !t.isCompleted;
                     taskTitle = t.title;
                     return { ...t, isCompleted: !t.isCompleted };
                 }
                 return t;
             }),
-            isCompleted: item.tasks.some((t: any) => t.id === taskId && !t.isCompleted) // This logic was simplified in original, keeping it consistent
+            isCompleted: item.tasks.some((t: any) => t.id === taskId && !t.isCompleted)
         }));
-
         setItems(newItems);
 
+        // Check Routines
+        const newRoutineItems = routineItems.map(item => ({
+            ...item,
+            tasks: item.tasks.map((t: any) => {
+                if (t.id === taskId) {
+                    isRoutine = true; // Found in routines
+                    isCompleting = !t.isCompleted;
+                    taskTitle = t.title;
+                    return { ...t, isCompleted: !t.isCompleted };
+                }
+                return t;
+            })
+        }));
+        setRoutineItems(newRoutineItems);
+
         // Server Action
-        await toggleTask(taskId, userId, false);
+        await toggleTask(taskId, userId, isRoutine);
 
         // If completing, show celebration/recording modal
         if (isCompleting) {
@@ -80,6 +114,12 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
         }));
         setItems(newItems);
 
+        const newRoutineItems = routineItems.map(item => ({
+            ...item,
+            tasks: item.tasks.map((t: any) => t.id === taskId ? { ...t, title: newTitle, dueDate: newDueDate } : t)
+        }));
+        setRoutineItems(newRoutineItems);
+
         // Server Action
         await updateTask(taskId, { title: newTitle, dueDate: newDueDate });
     };
@@ -93,6 +133,12 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
             tasks: item.tasks.filter((t: any) => t.id !== taskId)
         }));
         setItems(newItems);
+
+        const newRoutineItems = routineItems.map(item => ({
+            ...item,
+            tasks: item.tasks.filter((t: any) => t.id !== taskId)
+        }));
+        setRoutineItems(newRoutineItems);
 
         // Server Action
         await deleteTask(taskId);
@@ -136,6 +182,21 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
                 />
             </div>
 
+            {routineItems.length > 0 && (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-bold px-4 md:px-0 flex items-center gap-2">
+                        <span className="text-emerald-400">⚡️</span> Daily Routines
+                    </h2>
+                    <RoadmapView
+                        items={routineItems}
+                        onTaskToggle={handleTaskToggle}
+                        onTaskUpdate={handleTaskUpdate}
+                        onTaskDelete={handleTaskDelete}
+                    />
+                </div>
+            )}
+
+
             <RecordingModal
                 isOpen={recordingModalState.isOpen}
                 onClose={() => setRecordingModalState(prev => ({ ...prev, isOpen: false }))}
@@ -143,6 +204,6 @@ export function GoalDetailView({ goal, milestones: initialMilestones, userId }: 
                 taskId={recordingModalState.taskId}
                 taskTitle={recordingModalState.taskTitle}
             />
-        </div>
+        </div >
     );
 }

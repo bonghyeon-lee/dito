@@ -30,6 +30,7 @@ export default async function GoalDetailPage({ params }: { params: Promise<{ id:
             <GoalDetailView
                 goal={data.goal}
                 milestones={data.milestones}
+                routines={data.routines}
                 userId={session.user.id}
             />
         </main>

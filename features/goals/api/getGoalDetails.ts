@@ -42,8 +42,17 @@ export async function getGoalDetails(goalId: number, userId: string) {
     // Let's return the raw milestones and handle the visual adaptation in the UI component.
     // We will mark them as "tasks" for the UI adapter if needed.
 
+    const todayStr = new Date().toISOString().split('T')[0];
+
     const mappedTasks = allTasks.map(t => {
-        const isCompleted = history.some(h => h.taskId === t.id && h.isCompleted);
+        let isCompleted = false;
+
+        if (t.type === 'ROUTINE') {
+            isCompleted = history.some(h => h.taskId === t.id && h.isCompleted && h.completionDate === todayStr);
+        } else {
+            isCompleted = history.some(h => h.taskId === t.id && h.isCompleted);
+        }
+
         return {
             ...t,
             isCompleted
@@ -58,19 +67,17 @@ export async function getGoalDetails(goalId: number, userId: string) {
             if (subTasks.length > 0) {
                 return { ...m, tasks: subTasks };
             } else {
-                // Fallback for legacy data: Treat the milestone itself as its own task
-                // We create a "virtual" subtask that mirrors the milestone
                 return {
                     ...m,
                     tasks: [{
                         ...m,
-                        // Ensure it behaves like a task
                         parentId: m.id
                     }]
                 };
             }
         });
 
+    // Routines are now standalone
     const routines = mappedTasks.filter(t => t.type === "ROUTINE");
 
     // Calculate Progress

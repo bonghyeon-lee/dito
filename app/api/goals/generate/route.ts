@@ -40,8 +40,8 @@ export async function POST(req: Request) {
         
         Guidelines:
         1. **Vision**: Rewrite the goal to be more inspiring and specific.
-        2. **Milestones**: Create 3-5 major phases. For each milestone, break it down into 3-5 specific actionable tasks.
-        3. **Routines**: actionable small habits. If it's a repetitive study/workout, define it as a routine.
+        2. **Milestones**: Create 3-5 major phases. A Milestone must be a ONE-TIME achievement (e.g., 'Read Chapter 1'). Do NOT include recurring habits here.
+        3. **Routines**: Recurring habits to build consistency (e.g., 'Read 30 mins daily'). These must be SEPARATE from milestones.
         4. **Tone**: Adapt your 'coach_comment' strictly to the Coach Style and User Persona.
         5. **Language**: All user-facing text must be in KOREAN.
         `;

@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/shared/api/db";
-import { taskHistory, user } from "@/shared/api/db/schema";
+import { taskHistory, user, tasks } from "@/shared/api/db/schema";
 import { revalidatePath } from "next/cache";
 import { eq, and, sql } from "drizzle-orm";
 

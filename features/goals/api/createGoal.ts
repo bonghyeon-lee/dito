@@ -106,24 +106,14 @@ export async function createGoal(
                     const r = roadmap.routines[i];
 
                     // Create Parent Routine Task
-                    const [routineTask] = await tx.insert(tasks).values({
+                    await tx.insert(tasks).values({
                         goalId: newGoal.id,
                         title: r.title,
                         type: "ROUTINE",
                         frequency: { value: r.frequency },
                         orderIndex: 100 + i // Offset to appear after milestones
-                    }).returning({ id: tasks.id });
 
-                    // Auto-generate 14 days of sub-tasks (2 weeks)
-                    const subTasks = Array.from({ length: 14 }).map((_, day) => ({
-                        goalId: newGoal.id,
-                        title: `${r.title} (Day ${day + 1})`,
-                        type: "TASK",
-                        parentId: routineTask.id,
-                        orderIndex: day
-                    }));
-
-                    await tx.insert(tasks).values(subTasks);
+                    });
                 }
             }
         });

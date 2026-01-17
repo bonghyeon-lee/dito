@@ -90,10 +90,27 @@ export async function getDashboardData(userId: string) {
     // But actually, unrelated to progress calculation, we just need "Today's Routines".
 
     for (const goal of activeGoals) {
-        const goalRoutines = await db.select().from(tasks)
+        // 1. Find all parent Routines for this goal
+        const parentRoutines = await db.select().from(tasks)
             .where(and(eq(tasks.goalId, goal.id), eq(tasks.type, "ROUTINE")));
 
-        allRoutines = allRoutines.concat(goalRoutines.map(r => ({ ...r, goalTitle: goal.title }))); // Add goal title context
+        for (const routine of parentRoutines) {
+            // 2. For each routine, find the current "Active" sub-task (ROUTINE_TASK)
+            // Strategy: Find the first incomplete task, OR the latest created one if all completed for history?
+            // Actually, simplified: Get all ROUTINE_TASKs for this parent that are NOT completed?
+            // But we might want to show today's if it IS completed.
+
+            // Let's fetch the LATEST by orderIndex.
+            const subTasks = await db.select().from(tasks)
+                .where(and(eq(tasks.parentId, routine.id), eq(tasks.type, "ROUTINE_TASK")))
+                .orderBy(desc(tasks.orderIndex))
+                .limit(1);
+
+            if (subTasks.length > 0) {
+                const currentTask = subTasks[0];
+                allRoutines.push({ ...currentTask, goalTitle: goal.title });
+            }
+        }
     }
 
     // Check completion for today
